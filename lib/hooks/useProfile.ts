@@ -1,8 +1,19 @@
 'use client'
 
+import { paymentsEnabled } from '@/lib/config'
 import { useSiteSettings } from '@/lib/hooks/useContent'
 import { useLocalized, useT } from '@/lib/i18n'
 import { DEFAULT_BRAND, pairs, paragraphs } from '@/lib/profile'
+
+/**
+ * Whether the booking pages show the payment wording ("Confirm & Pay", voucher
+ * step, totals). Set in Admin → Content → About & Profile → Online payments;
+ * until it is set there, NEXT_PUBLIC_PAYMENTS_ENABLED decides.
+ */
+export function usePaymentsVisible() {
+  const { settings } = useSiteSettings()
+  return typeof settings?.paymentsVisible === 'boolean' ? settings.paymentsVisible : paymentsEnabled
+}
 
 /** The brand name set in Admin → Content → Hero (used for the logo text). */
 export function useBrand() {

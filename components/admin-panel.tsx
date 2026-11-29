@@ -55,6 +55,7 @@ import type { EventItem } from '@/lib/hooks/useEvents'
 import type { Testimonial } from '@/lib/hooks/useTestimonials'
 import type { Pillar, SiteSettings } from '@/lib/hooks/useContent'
 import { cn } from '@/lib/utils'
+import { paymentsEnabled } from '@/lib/config'
 
 type AdminTab =
   | 'Overview'
@@ -1879,6 +1880,18 @@ function ProfileEditor({ draft, setDraft }: { draft: SiteSettings; setDraft: (d:
       {list('focusAreas', 'Areas of focus', 'One per line: Title | Short description', 'Leadership | Helping leaders grow with confidence')}
       {list('credentials', 'Training and accreditation', 'One per line: Qualification | Issuer', 'Associate Certified Coach (ACC) | International Coaching Federation')}
       {list('facts', 'Key facts', 'One per line: Label | Value', 'Working languages | Georgian, English')}
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-5">
+        <input
+          type="checkbox"
+          checked={draft.paymentsVisible ?? paymentsEnabled}
+          onChange={(e) => setDraft({ ...draft, paymentsVisible: e.target.checked })}
+          className="mt-0.5 size-4 cursor-pointer accent-primary"
+        />
+        <span>
+          <span className="block text-sm font-semibold">Online payments</span>
+          <span className="mt-1 block text-xs text-muted-foreground">On: booking pages show prices with &ldquo;Confirm &amp; Pay&rdquo;, the voucher step, and group seats are confirmed straight away. Off: bookings are requests the coach confirms and arranges payment for. No card payment is taken until a payment provider is connected.</span>
+        </span>
+      </label>
       <div className="rounded-2xl border border-dashed border-border bg-secondary/50 p-5">
         {text('demoNotice', 'Demo notice (optional)', 'Demo website prepared for Nino Example')}
         <p className="mt-2 text-xs text-muted-foreground">While this is filled in, a small notice is shown on the site and search engines are asked not to index it. Clear it when the site goes live for a real client.</p>

@@ -22,7 +22,7 @@ import { useMe } from '@/lib/hooks/useAuth'
 import { getErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useT, useLocale, useLocalized, fmt } from '@/lib/i18n'
-import { paymentsEnabled } from '@/lib/config'
+import { usePaymentsVisible } from '@/lib/hooks/useProfile'
 import { WEEKDAY_LABELS, formatDate, formatTime, monthYearLabel } from '@/lib/format'
 
 const ALL_STEP_KEYS = [
@@ -36,9 +36,8 @@ const ALL_STEP_KEYS = [
 ] as const
 type StepKey = (typeof ALL_STEP_KEYS)[number]
 // Without online payments there is nothing to apply a voucher to, so that step is skipped
-const STEP_KEYS: readonly StepKey[] = paymentsEnabled
-  ? ALL_STEP_KEYS
-  : ALL_STEP_KEYS.filter((k) => k !== 'booking.step.voucher')
+const stepKeysFor = (payments: boolean): readonly StepKey[] =>
+  payments ? ALL_STEP_KEYS : ALL_STEP_KEYS.filter((k) => k !== 'booking.step.voucher')
 // How long a block of sessions stays valid, in months, by number of sessions
 const VALIDITY_MONTHS: Record<number, string> = { 3: '1.5', 4: '2', 5: '3', 6: '3', 7: '5' }
 
@@ -118,6 +117,9 @@ function Calendar({ availableDates, selected, onSelect }: { availableDates: stri
 }
 
 export default function BookingWizard() {
+  // Shown or hidden in Admin → Content → About & Profile → Online payments
+  const paymentsEnabled = usePaymentsVisible()
+  const STEP_KEYS = stepKeysFor(paymentsEnabled)
   const t = useT()
   const locale = useLocale()
   const l = useLocalized()

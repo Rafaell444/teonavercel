@@ -45,6 +45,7 @@ const patchSchema = z.object({
   statLives: text(20).optional(),
   statReturn: text(20).optional(),
   heroImage: fileField.optional(),
+  paymentsVisible: z.boolean().optional(),
   ...bilingual({
     coachName: text(120),
     aboutTitle: text(300),

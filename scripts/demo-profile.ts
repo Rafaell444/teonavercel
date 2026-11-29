@@ -76,6 +76,9 @@ export const DEMO_SETTINGS = {
     'სამუშაო ენები | ქართული, ინგლისური',
     'სესიები | თბილისში და ონლაინ',
   ],
-  demoNotice: 'Demo website · all names and content are samples',
-  demoNoticeKa: 'სადემონსტრაციო ვებსაიტი · ყველა სახელი და ტექსტი ნიმუშია',
+  demoNotice:
+    'Demo website: everything is ready. Only the online payment provider still needs to be connected, and we will help you with that. If you do not need online payments, we will hide them.',
+  demoNoticeKa:
+    'სადემონსტრაციო ვებსაიტი: ყველაფერი მზადაა. დარჩა მხოლოდ ონლაინ გადახდის პროვაიდერის დაკავშირება, რაშიც დაგეხმარებით. თუ ონლაინ გადახდა არ გჭირდებათ, მას დავმალავთ.',
+  paymentsVisible: true,
 }

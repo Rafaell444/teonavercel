@@ -11,7 +11,7 @@ import { useMe } from '@/lib/hooks/useAuth'
 import { getErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useT, useLocalized, useLocale, fmt } from '@/lib/i18n'
-import { paymentsEnabled } from '@/lib/config'
+import { usePaymentsVisible } from '@/lib/hooks/useProfile'
 import { formatDate, formatTime } from '@/lib/format'
 
 function useCountUp(target: number, duration = 1200) {
@@ -43,6 +43,8 @@ function useCountUp(target: number, duration = 1200) {
 }
 
 export default function RoundTable() {
+  // Shown or hidden in Admin → Content → About & Profile → Online payments
+  const paymentsEnabled = usePaymentsVisible()
   const { user: currentUser } = useMe()
   const t = useT()
   const l = useLocalized()

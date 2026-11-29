@@ -1,9 +1,9 @@
-import { paymentsEnabled } from '@/lib/config'
 import { requireUser } from '@/lib/server/auth'
 import { COLLECTIONS, displayDate, generateMeetLink, initialsOf, now, plain, toApi } from '@/lib/server/data'
 import { db } from '@/lib/server/firebase'
 import { assertId, badRequest, conflict, created, handle, notFound, type Params } from '@/lib/server/http'
 import { notifyBookingCreated } from '@/lib/server/notifications'
+import { paymentsShown } from '@/lib/server/public-content'
 import { bookingForNotify, buildBooking, presentBooking, type SessionDoc } from '@/lib/server/services/bookings'
 import { schedulesCol, seatsCol, type ScheduleDoc } from '@/lib/server/services/sessions'
 
@@ -19,6 +19,7 @@ export const POST = handle<Ctx>(async (req, { params }) => {
   const { scheduleId, seat } = await params
   const seatNumber = Number(seat)
   if (!Number.isInteger(seatNumber) || seatNumber < 1) throw notFound('Seat not found.')
+  const payments = await paymentsShown()
   const firestore = db()
   const scheduleRef = schedulesCol().doc(assertId(scheduleId))
   const seatRef = seatsCol(scheduleId).doc(String(seatNumber))
@@ -54,7 +55,7 @@ export const POST = handle<Ctx>(async (req, { params }) => {
       discountAmount: 0,
       voucherCode: '',
       // Without online payment the seat is held and the coach confirms the booking
-      status: paymentsEnabled ? 'Confirmed' : 'Pending',
+      status: payments ? 'Confirmed' : 'Pending',
       firstSession: { timeSlot: null, date: schedule.date, time, meetLink },
     })
 

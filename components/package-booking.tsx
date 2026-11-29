@@ -12,7 +12,7 @@ import { useMe } from '@/lib/hooks/useAuth'
 import { getErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useT, useLocalized, useLocale, fmt } from '@/lib/i18n'
-import { paymentsEnabled } from '@/lib/config'
+import { usePaymentsVisible } from '@/lib/hooks/useProfile'
 import { WEEKDAY_LABELS, formatDate, monthYearLabel } from '@/lib/format'
 
 
@@ -73,6 +73,8 @@ function MiniCalendar({ availableDates, selected, onSelect }: { availableDates: 
 }
 
 export default function PackageBooking() {
+  // Shown or hidden in Admin → Content → About & Profile → Online payments
+  const paymentsEnabled = usePaymentsVisible()
   const { user: currentUser } = useMe()
   const t = useT()
   const l = useLocalized()

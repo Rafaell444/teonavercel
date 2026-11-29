@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache'
 
+import { paymentsEnabled } from '../config'
 import { DEFAULT_BRAND } from '../profile'
 import { COLLECTIONS, byNumber, byString, listApi } from './data'
 import { db } from './firebase'
@@ -95,6 +96,8 @@ export const SETTINGS_DEFAULTS = {
   statReturnLabelKa: '',
   demoNotice: '',
   demoNoticeKa: '',
+  /** Admin switch for the payment wording; null follows NEXT_PUBLIC_PAYMENTS_ENABLED. */
+  paymentsVisible: null as boolean | null,
 }
 
 export const settingsRef = () => db().collection(COLLECTIONS.settings).doc('site')
@@ -106,6 +109,12 @@ export async function readSettings() {
 }
 
 export const getSettings = cached(TAGS.settings, readSettings)
+
+/** Whether payment wording is shown: the admin switch, or NEXT_PUBLIC_PAYMENTS_ENABLED until it is set. */
+export async function paymentsShown(): Promise<boolean> {
+  const { paymentsVisible } = await getSettings()
+  return typeof paymentsVisible === 'boolean' ? paymentsVisible : paymentsEnabled
+}
 
 /* -------------------------------------------------------------- collections */
 

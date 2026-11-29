@@ -71,6 +71,8 @@ export interface SiteSettings {
   /** When set, a small notice is shown and search engines are asked not to index the site. */
   demoNotice: string
   demoNoticeKa: string
+  /** Show the payment wording on the booking pages; null follows NEXT_PUBLIC_PAYMENTS_ENABLED. */
+  paymentsVisible: boolean | null
 }
 
 export function usePillars() {
