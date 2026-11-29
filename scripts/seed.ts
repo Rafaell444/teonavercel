@@ -11,6 +11,7 @@
  * is set to an empty string.
  */
 import './env'
+import { DEMO_SETTINGS } from './demo-profile'
 
 import { COLLECTIONS, newId } from '../lib/server/data'
 import { Timestamp, auth, db } from '../lib/server/firebase'
@@ -93,24 +94,7 @@ async function main() {
 
   console.log('Site settings')
   await ensureDocFilling(COLLECTIONS.settings, 'site', {
-    brandName: 'TEONA',
-    // Facts from Teona's ICF Georgia profile (icf.ge/coach.php?id=86)
-    heroBadge: 'ICF-accredited coach · ACC',
-    heroBadgeKa: 'ICF-ის აკრედიტებული კოუჩი · ACC',
-    heroTitle: 'Become the person your',
-    heroTitleKa: 'გახდი ის, ვისაც შენი',
-    heroHighlight: 'future',
-    heroHighlightKa: 'მომავალი',
-    heroSubtitle: 'Leadership, management and team coaching with Teona Bebia, in Georgian and English.',
-    heroSubtitleKa: 'ლიდერობის, მენეჯმენტისა და გუნდების კოუჩინგი თეონა ბებიასთან — ქართულ და ინგლისურ ენებზე.',
-    footerTagline: 'Leadership, management and team coaching for leaders, managers and public servants.',
-    footerTaglineKa: 'ლიდერობის, მენეჯმენტისა და გუნდების კოუჩინგი ლიდერების, მენეჯერებისა და საჯარო მოხელეებისთვის.',
-    contactEmail: 'teonabeb@gmail.com',
-    contactPhone: '+995 577 05 43 05',
-    contactLocation: 'Tbilisi · Online',
-    statHours: '200+',
-    statLives: '20+',
-    statReturn: '14+',
+    ...DEMO_SETTINGS,
     heroImage: null,
   })
 

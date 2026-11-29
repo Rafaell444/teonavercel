@@ -34,6 +34,7 @@ import { useDiary, addDiaryEntry } from '@/lib/hooks/useDiary'
 import { getErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useT, useLocale, fmt } from '@/lib/i18n'
+import { useBrand } from '@/lib/hooks/useProfile'
 import { formatDate, formatTime, dateParts } from '@/lib/format'
 
 type Tab =
@@ -77,10 +78,11 @@ function SidebarContent({
   onBook: () => void
 }) {
   const tr = useT()
+  const brand = useBrand()
   return (
     <>
       <span className="font-heading text-2xl font-bold">
-        TEONA<span className="text-primary">.</span>
+        {brand}<span className="text-primary">.</span>
       </span>
       <nav className="mt-10 flex flex-1 flex-col gap-1">
         {navItems.map((item) => {

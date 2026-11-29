@@ -1,4 +1,4 @@
-# TEONA — coaching website
+# Coaching website template
 
 Next.js site with its API built in, backed by Firebase (Firestore and Authentication,
 both on the free plan). Everything deploys to Vercel as one project; there is no separate
@@ -87,6 +87,21 @@ pnpm import-django dump.json
 Members keep their accounts and passwords: the old password hash is checked on their first
 login and moved into Firebase Authentication. Uploaded images and vault files are not part of
 a Django export; re-upload them from the admin panel.
+
+## Setting the site up for a coach
+
+Everything about the coach is edited in the admin panel (/admin → Content), in English
+and Georgian side by side, with no code changes:
+
+- **Hero Section:** brand name (logo text and page title), badge, headline, subtitle, footer tagline.
+- **About & Profile:** coach name, biography, About page text, areas of focus, training and
+  accreditation, key facts. Lists take one item per line as `Title | Description`.
+- **Contact Info** and **Stats** (three figures with their own labels).
+- **Demo notice:** while it is filled in, the site shows a small "demo" notice and asks search
+  engines not to index it. Use it for previews shown to a prospective client; clear it when the
+  site goes live for them.
+
+A fresh project is seeded with a fictional demo coach (scripts/demo-profile.ts).
 
 ## Environment variables
 

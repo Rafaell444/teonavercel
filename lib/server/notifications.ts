@@ -1,5 +1,6 @@
 import { COLLECTIONS, newId, now } from './data'
 import { db } from './firebase'
+import { DEFAULT_BRAND } from '../profile'
 
 /**
  * Notifications. Every message is written to the notificationLogs collection
@@ -9,7 +10,17 @@ import { db } from './firebase'
  */
 
 const ADMIN_EMAIL = () => process.env.ADMIN_EMAIL || ''
-const FROM_EMAIL = () => process.env.EMAIL_FROM || 'TEONA <onboarding@resend.dev>'
+const FROM_EMAIL = async () => process.env.EMAIL_FROM || `${await brandName()} <onboarding@resend.dev>`
+
+/** The brand name from the site settings (Admin → Content → Hero). */
+async function brandName(): Promise<string> {
+  try {
+    const snap = await db().collection(COLLECTIONS.settings).doc('site').get()
+    return (snap.get('brandName') as string | undefined) || DEFAULT_BRAND
+  } catch {
+    return DEFAULT_BRAND
+  }
+}
 const ADMIN_PHONE = () => process.env.ADMIN_PHONE || ''
 
 type Kind = 'sms' | 'email' | 'calendar_invite'
@@ -42,7 +53,7 @@ export async function sendEmail(to: string, subject: string, body: string, booki
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM_EMAIL(), to: [to], subject, text: body }),
+      body: JSON.stringify({ from: await FROM_EMAIL(), to: [to], subject, text: body }),
     })
     if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`)
     await log({ type: 'email', recipient: to, subject, body, status: 'sent', booking_id: bookingId })
@@ -88,7 +99,7 @@ export async function notifyBookingCreated(b: BookingForNotify) {
   ]
   if (b.expires_at) lines.push(`Valid until: ${new Date(b.expires_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`)
   if (b.meet_link) lines.push('', `Google Meet link: ${b.meet_link}`)
-  lines.push('', 'Thank you for choosing TEONA!')
+  lines.push('', `Thank you for choosing ${await brandName()}!`)
   await sendEmail(b.user_email, `Booking Confirmed — ${b.session_title}`, lines.join('\n'), b.id)
 }
 
@@ -104,5 +115,5 @@ export async function notifySessionScheduled(b: BookingForNotify, s: { session_n
 
 export async function notifyAdminNewMessage(m: { name: string; email: string; subject: string; message: string }) {
   if (!ADMIN_EMAIL()) return
-  await sendEmail(ADMIN_EMAIL(), `[TEONA] New contact: ${m.subject}`, `From: ${m.name} <${m.email}>\n\n${m.message}`)
+  await sendEmail(ADMIN_EMAIL(), `[${await brandName()}] New contact: ${m.subject}`, `From: ${m.name} <${m.email}>\n\n${m.message}`)
 }

@@ -6,18 +6,16 @@ import Image from 'next/image'
 import { ArrowRight, Award, X } from 'lucide-react'
 import { UIButton, Eyebrow } from '@/components/ui-kit'
 import { SiteFooter } from '@/components/site-footer'
-import { useCertificates, useSiteSettings } from '@/lib/hooks/useContent'
+import { useCertificates } from '@/lib/hooks/useContent'
+import { useCoachProfile } from '@/lib/hooks/useProfile'
 import { useT } from '@/lib/i18n'
+
+type Profile = ReturnType<typeof useCoachProfile>
 
 export function AboutPage({ onBook, onNavigate }: { onBook: () => void; onNavigate?: (view: string) => void }) {
   const t = useT()
-  const { settings } = useSiteSettings()
-  // Same figures as the home page, editable in the admin panel
-  const stats = [
-    { stat: settings?.statHours, label: t('about.stat.hours') },
-    { stat: settings?.statLives, label: t('about.stat.years') },
-    { stat: settings?.statReturn, label: t('about.stat.management') },
-  ]
+  // Everything below is edited in Admin → Content → About & Profile
+  const profile = useCoachProfile()
   return (
     <div className="bg-background pt-24 sm:pt-32">
       <div className="mx-auto max-w-7xl px-6">
@@ -27,38 +25,39 @@ export function AboutPage({ onBook, onNavigate }: { onBook: () => void; onNaviga
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto max-w-3xl text-center"
         >
-          <Eyebrow>{t('aboutPage.eyebrow')}</Eyebrow>
+          <Eyebrow>{profile.name ? `${t('aboutPage.eyebrow')} · ${profile.name}` : t('aboutPage.eyebrow')}</Eyebrow>
           <h1 className="mt-4 font-heading text-4xl font-bold leading-[1.1] tracking-tight text-balance sm:text-6xl">
-            {t('aboutPage.title')}
+            {profile.pageTitle}
           </h1>
-          <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t('aboutPage.subtitle')}
-          </p>
+          {profile.pageSubtitle && (
+            <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">{profile.pageSubtitle}</p>
+          )}
         </motion.div>
 
         <div className="mt-12 grid items-center gap-10 sm:mt-16 sm:gap-14 lg:grid-cols-2">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl lg:max-w-none">
-            <Image src="/coach.webp" alt={t('about.image_alt')} fill className="object-cover" />
+            <Image src="/coach.webp" alt={profile.name || t('about.image_alt')} fill className="object-cover" />
           </div>
           <div>
             <Eyebrow>{t('about.eyebrow')}</Eyebrow>
             <h2 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">
-              {t('about.title')}
+              {profile.title}
             </h2>
             <div className="mt-6 space-y-5 text-muted-foreground leading-relaxed">
-              <p>{t('about.p1')}</p>
-              <p>{t('aboutPage.experience')}</p>
-              <p>{t('aboutPage.interests')}</p>
-              <p>{t('about.p2')}</p>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-5">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <p className="font-heading text-3xl font-bold text-primary sm:text-4xl">{s.stat}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
-                </div>
+              {[...profile.intro, ...profile.story].map((p, i) => (
+                <p key={i}>{p}</p>
               ))}
             </div>
+            {profile.stats.length > 0 && (
+              <div className="mt-8 flex flex-wrap gap-x-8 gap-y-5">
+                {profile.stats.map((s) => (
+                  <div key={s.label}>
+                    <p className="font-heading text-3xl font-bold text-primary sm:text-4xl">{s.stat}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
+                  </div>
+                ))}
+              </div>
+            )}
             <UIButton size="lg" onClick={onBook} className="mt-10 w-full sm:w-auto">
               {t('about.cta')}
               <ArrowRight className="size-4" />
@@ -66,26 +65,24 @@ export function AboutPage({ onBook, onNavigate }: { onBook: () => void; onNaviga
           </div>
         </div>
 
-        <div className="mt-16 sm:mt-24">
-          <Eyebrow>{t('aboutPage.focus.eyebrow')}</Eyebrow>
-          <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-            {t('aboutPage.focus.title')}
-          </h2>
-          <div className="mt-8 grid gap-4 sm:gap-6 md:grid-cols-3">
-            {[
-              { title: t('aboutPage.focus.leadership'), body: t('aboutPage.focus.leadershipBody') },
-              { title: t('aboutPage.focus.teams'), body: t('aboutPage.focus.teamsBody') },
-              { title: t('aboutPage.focus.public'), body: t('aboutPage.focus.publicBody') },
-            ].map((v) => (
-              <div key={v.title} className="rounded-2xl border border-border bg-card p-6 sm:p-7">
-                <h3 className="font-heading text-xl font-bold tracking-tight text-balance">{v.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.body}</p>
-              </div>
-            ))}
+        {profile.focus.length > 0 && (
+          <div className="mt-16 sm:mt-24">
+            <Eyebrow>{t('aboutPage.focus.eyebrow')}</Eyebrow>
+            <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+              {t('aboutPage.focus.title')}
+            </h2>
+            <div className="mt-8 grid gap-4 sm:gap-6 md:grid-cols-3">
+              {profile.focus.map((v) => (
+                <div key={v.first} className="rounded-2xl border border-border bg-card p-6 sm:p-7">
+                  <h3 className="font-heading text-xl font-bold tracking-tight text-balance">{v.first}</h3>
+                  {v.second && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.second}</p>}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
-        <CredentialsSection />
+        <CredentialsSection profile={profile} />
 
         <CertificationsSection />
       </div>
@@ -95,48 +92,41 @@ export function AboutPage({ onBook, onNavigate }: { onBook: () => void; onNaviga
   )
 }
 
-/** Accreditation and coaching education, as listed on Teona's ICF Georgia profile. */
-function CredentialsSection() {
+/** Accreditation, training and key facts; hidden when the admin has entered none. */
+function CredentialsSection({ profile }: { profile: Profile }) {
   const t = useT()
-  const training = [
-    { title: t('aboutPage.cred.acc'), by: t('aboutPage.cred.accBy') },
-    { title: t('aboutPage.cred.actp'), by: 'Erickson Coaching International' },
-    { title: t('aboutPage.cred.team'), by: 'Erickson Coaching International' },
-    { title: t('aboutPage.cred.nlp'), by: t('aboutPage.cred.nlpBy') },
-    { title: t('aboutPage.cred.gc'), by: t('aboutPage.cred.gcBy') },
-  ]
-  const facts = [
-    { label: t('aboutPage.cred.specialisms'), value: t('aboutPage.cred.specialismsValue') },
-    { label: t('aboutPage.cred.hours'), value: t('aboutPage.cred.hoursValue') },
-    { label: t('aboutPage.cred.languages'), value: t('aboutPage.cred.languagesValue') },
-    { label: t('aboutPage.cred.workplace'), value: t('aboutPage.cred.workplaceValue') },
-  ]
+  const { credentials, facts } = profile
+  if (credentials.length === 0 && facts.length === 0) return null
   return (
     <div className="mt-16 sm:mt-24">
       <Eyebrow>{t('aboutPage.cred.eyebrow')}</Eyebrow>
       <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight sm:text-4xl">
         {t('aboutPage.cred.title')}
       </h2>
-      <div className="mt-8 grid gap-4 sm:gap-6 lg:grid-cols-[3fr_2fr]">
-        <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
-          {training.map((item) => (
-            <li key={item.title} className="flex gap-4 p-5 sm:p-6">
-              <Award className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <div className="min-w-0">
-                <p className="font-semibold leading-snug">{item.title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{item.by}</p>
+      <div className={`mt-8 grid gap-4 sm:gap-6 ${credentials.length && facts.length ? 'lg:grid-cols-[3fr_2fr]' : ''}`}>
+        {credentials.length > 0 && (
+          <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+            {credentials.map((item) => (
+              <li key={item.first} className="flex gap-4 p-5 sm:p-6">
+                <Award className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <div className="min-w-0">
+                  <p className="font-semibold leading-snug">{item.first}</p>
+                  {item.second && <p className="mt-1 text-sm text-muted-foreground">{item.second}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {facts.length > 0 && (
+          <dl className="grid content-start gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6">
+            {facts.map((f) => (
+              <div key={f.first}>
+                <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{f.first}</dt>
+                <dd className="mt-1 font-medium">{f.second}</dd>
               </div>
-            </li>
-          ))}
-        </ul>
-        <dl className="grid content-start gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6">
-          {facts.map((f) => (
-            <div key={f.label}>
-              <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{f.label}</dt>
-              <dd className="mt-1 font-medium">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
+            ))}
+          </dl>
+        )}
       </div>
     </div>
   )

@@ -15,6 +15,7 @@ import { UIButton } from '@/components/ui-kit'
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useMe } from '@/lib/hooks/useAuth'
 import { useT, fmt } from '@/lib/i18n'
+import { useBrand } from '@/lib/hooks/useProfile'
 import { cn } from '@/lib/utils'
 
 export type NavView =
@@ -46,6 +47,7 @@ export function Navbar({
 }) {
   const { user: currentUser } = useMe()
   const t = useT()
+  const brand = useBrand()
   const [sessionsOpen, setSessionsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -85,7 +87,7 @@ export function Navbar({
           onClick={() => go('home')}
           className="font-heading text-xl font-bold tracking-tight transition-all duration-200 hover:opacity-80 hover:scale-[1.02]"
         >
-          TEONA<span className="text-primary">.</span>
+          {brand}<span className="text-primary">.</span>
         </button>
 
         <nav className="hidden items-center gap-1 lg:flex">

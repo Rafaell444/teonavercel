@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { Navbar, type NavView } from '@/components/navbar'
 import { AuthModal } from '@/components/auth-modal'
+import { DemoNotice } from '@/components/demo-notice'
 import { MarketingHome } from '@/components/marketing-home'
 import { Dashboard } from '@/components/dashboard'
 import BookingWizard from '@/components/booking-wizard'
@@ -114,6 +115,8 @@ function AppShell() {
       {view === 'cookies' && <CookiesPage onNavigate={(v) => navigate(v as NavView)} />}
       </motion.div>
       </AnimatePresence>
+
+      <DemoNotice />
 
       <AnimatePresence>
         {authMode && (

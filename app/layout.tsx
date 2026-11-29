@@ -7,6 +7,8 @@ import {
   Noto_Sans_Georgian,
   Noto_Serif_Georgian,
 } from 'next/font/google'
+import { DEFAULT_BRAND } from '@/lib/profile'
+import { getSettings } from '@/lib/server/public-content'
 import './globals.css'
 
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'] })
@@ -34,10 +36,23 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
-export const metadata: Metadata = {
-  title: 'TEONA — Premium Coaching & Therapy',
-  description:
-    'Leadership, management and team coaching with Teona Bebia, an ICF-accredited (ACC) coach in Tbilisi. Sessions in Georgian and English.',
+/**
+ * Title and description come from the site settings (brand, coach name and
+ * footer tagline). While a demo notice is set, search engines are asked not
+ * to index the site, so a demo prepared for a prospective client stays private.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const s = await getSettings()
+    const brand = s.brandName || DEFAULT_BRAND
+    return {
+      title: s.coachName ? `${brand} — ${s.coachName}` : `${brand} — Coaching`,
+      description: s.footerTagline || 'Coaching sessions, group programmes and packages.',
+      robots: s.demoNotice || s.demoNoticeKa ? { index: false, follow: false } : undefined,
+    }
+  } catch {
+    return { title: `${DEFAULT_BRAND} — Coaching` }
+  }
 }
 
 export default function RootLayout({

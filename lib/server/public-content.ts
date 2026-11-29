@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache'
 
+import { DEFAULT_BRAND } from '../profile'
 import { COLLECTIONS, byNumber, byString, listApi } from './data'
 import { db } from './firebase'
 import { packagesCol, presentPackages, sessionsCol } from './services/sessions'
@@ -50,7 +51,7 @@ export function invalidate(...tags: ContentTag[]) {
 
 /** Single document: settings/site. Field names are camelCase, as the frontend reads them. */
 export const SETTINGS_DEFAULTS = {
-  brandName: 'TEONA',
+  brandName: DEFAULT_BRAND,
   heroBadge: '',
   heroBadgeKa: '',
   heroTitle: '',
@@ -68,6 +69,32 @@ export const SETTINGS_DEFAULTS = {
   statLives: '',
   statReturn: '',
   heroImage: null as string | null,
+  coachName: '',
+  coachNameKa: '',
+  aboutTitle: '',
+  aboutTitleKa: '',
+  aboutIntro: '',
+  aboutIntroKa: '',
+  aboutStory: '',
+  aboutStoryKa: '',
+  aboutPageTitle: '',
+  aboutPageTitleKa: '',
+  aboutPageSubtitle: '',
+  aboutPageSubtitleKa: '',
+  focusAreas: [] as string[],
+  focusAreasKa: [] as string[],
+  credentials: [] as string[],
+  credentialsKa: [] as string[],
+  facts: [] as string[],
+  factsKa: [] as string[],
+  statHoursLabel: '',
+  statHoursLabelKa: '',
+  statLivesLabel: '',
+  statLivesLabelKa: '',
+  statReturnLabel: '',
+  statReturnLabelKa: '',
+  demoNotice: '',
+  demoNoticeKa: '',
 }
 
 export const settingsRef = () => db().collection(COLLECTIONS.settings).doc('site')

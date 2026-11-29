@@ -3,6 +3,7 @@
 import { LegalPage, type LegalSection } from '@/components/legal-page'
 import { useSiteSettings } from '@/lib/hooks/useContent'
 import { useT, useLocale, type Locale } from '@/lib/i18n'
+import { DEFAULT_BRAND } from '@/lib/profile'
 
 // `brand` is the brand name set in the admin panel
 const content: Record<Locale, (brand: string) => LegalSection[]> = {
@@ -75,7 +76,7 @@ export function TermsPage({ onNavigate }: { onNavigate?: (view: string) => void 
   return (
     <LegalPage
       title={t('legal.terms.title')}
-      sections={content[locale](settings?.brandName || 'TEONA')}
+      sections={content[locale](settings?.brandName || DEFAULT_BRAND)}
       onNavigate={onNavigate}
     />
   )

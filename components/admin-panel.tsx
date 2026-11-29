@@ -1816,7 +1816,77 @@ function ConsultationsTab() {
 }
 
 /* =============================== Content / Settings =============================== */
-type ContentSection = 'hero' | 'contact' | 'stats' | 'pillars' | 'certificates'
+type ContentSection = 'hero' | 'about' | 'contact' | 'stats' | 'pillars' | 'certificates'
+
+type TextKey = {
+  [K in keyof SiteSettings]: SiteSettings[K] extends string ? (K extends `${string}Ka` ? never : K) : never
+}[keyof SiteSettings]
+type ListKey = 'focusAreas' | 'credentials' | 'facts'
+
+const fieldClass =
+  'w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30'
+
+/**
+ * Admin → Content → About & Profile: the coach's own text, in English and
+ * Georgian side by side. Swapping the site to another coach means editing
+ * this tab, the Hero and Contact tabs, and the stats.
+ */
+function ProfileEditor({ draft, setDraft }: { draft: SiteSettings; setDraft: (d: SiteSettings) => void }) {
+  const label = 'mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground'
+  const text = (key: TextKey, title: string, hint: string, rows = 0) => {
+    const kaKey = `${key}Ka` as keyof SiteSettings
+    const input = (k: keyof SiteSettings, placeholder: string) =>
+      rows ? (
+        <textarea rows={rows} value={(draft[k] as string) ?? ''} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} placeholder={placeholder} className={fieldClass} />
+      ) : (
+        <UIInput value={(draft[k] as string) ?? ''} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })} placeholder={placeholder} />
+      )
+    return (
+      <div>
+        <p className={label}>{title}</p>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {input(key, `EN: ${hint}`)}
+          {input(kaKey, 'KA: ქართულად')}
+        </div>
+      </div>
+    )
+  }
+  const list = (key: ListKey, title: string, hint: string, example: string) => {
+    const kaKey = `${key}Ka` as const
+    return (
+      <div>
+        <p className={label}>{title}</p>
+        <p className="mb-2 text-xs text-muted-foreground">{hint}</p>
+        <div className="grid gap-3 lg:grid-cols-2">
+          <textarea rows={5} value={(draft[key] ?? []).join('\n')} onChange={(e) => setDraft({ ...draft, [key]: e.target.value.split('\n') })} placeholder={`EN, e.g.\n${example}`} className={fieldClass} />
+          <textarea rows={5} value={(draft[kaKey] ?? []).join('\n')} onChange={(e) => setDraft({ ...draft, [kaKey]: e.target.value.split('\n') })} placeholder="KA: ქართულად, იგივე ფორმატით" className={fieldClass} />
+        </div>
+      </div>
+    )
+  }
+  return (
+    <UICard className="space-y-6 p-6">
+      <div>
+        <h3 className="font-heading text-base font-bold flex items-center gap-2"><Users className="size-4 text-primary" /> About &amp; Profile</h3>
+        <p className="mt-1 text-sm text-muted-foreground">The coach shown on the home page and the About page. English on the left, Georgian on the right; an empty Georgian field shows the English text. Empty lists are hidden.</p>
+      </div>
+      {text('coachName', 'Coach name', 'Nino Example')}
+      {text('aboutTitle', 'About heading (home + About page)', 'Nino, leadership and life coach.')}
+      {text('aboutIntro', 'Short biography (home + About page)', 'A few sentences. Leave an empty line between paragraphs.', 5)}
+      {text('aboutStory', 'More about the coach (About page only)', 'Experience, approach, interests. Empty line between paragraphs.', 6)}
+      {text('aboutPageTitle', 'About page title', 'Coaching for strong, motivated leaders.')}
+      {text('aboutPageSubtitle', 'About page introduction', 'One or two sentences under the title.', 3)}
+      {list('focusAreas', 'Areas of focus', 'One per line: Title | Short description', 'Leadership | Helping leaders grow with confidence')}
+      {list('credentials', 'Training and accreditation', 'One per line: Qualification | Issuer', 'Associate Certified Coach (ACC) | International Coaching Federation')}
+      {list('facts', 'Key facts', 'One per line: Label | Value', 'Working languages | Georgian, English')}
+      <div className="rounded-2xl border border-dashed border-border bg-secondary/50 p-5">
+        {text('demoNotice', 'Demo notice (optional)', 'Demo website prepared for Nino Example')}
+        <p className="mt-2 text-xs text-muted-foreground">While this is filled in, a small notice is shown on the site and search engines are asked not to index it. Clear it when the site goes live for a real client.</p>
+      </div>
+    </UICard>
+  )
+}
+
 
 function ContentTab() {
   const { settings } = useSiteSettings()
@@ -1920,6 +1990,7 @@ function ContentTab() {
 
   const sections: { key: ContentSection; label: string; icon: typeof Globe }[] = [
     { key: 'hero', label: 'Hero Section', icon: Sparkles },
+    { key: 'about', label: 'About & Profile', icon: Users },
     { key: 'contact', label: 'Contact Info', icon: Phone },
     { key: 'stats', label: 'Stats', icon: BarChart3 },
     { key: 'pillars', label: 'Pillars', icon: GraduationCap },
@@ -1961,11 +2032,11 @@ function ContentTab() {
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Brand Name</label>
-              <UIInput value={currentDraft.brandName ?? ''} onChange={(e) => setDraft({ ...currentDraft, brandName: e.target.value })} placeholder="TEONA" />
+              <UIInput value={currentDraft.brandName ?? ''} onChange={(e) => setDraft({ ...currentDraft, brandName: e.target.value })} placeholder="LUMEN" />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Hero Badge Text</label>
-              <UIInput value={currentDraft.heroBadge ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroBadge: e.target.value })} placeholder="Trusted by 12,000+ clients worldwide" />
+              <UIInput value={currentDraft.heroBadge ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroBadge: e.target.value })} placeholder="ICF-accredited coach · ACC" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -2050,7 +2121,7 @@ function ContentTab() {
           <div className="space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5"><Mail className="size-3.5" /> Email Address</label>
-              <UIInput value={currentDraft.contactEmail ?? ''} onChange={(e) => setDraft({ ...currentDraft, contactEmail: e.target.value })} placeholder="hello@teona.ge" />
+              <UIInput value={currentDraft.contactEmail ?? ''} onChange={(e) => setDraft({ ...currentDraft, contactEmail: e.target.value })} placeholder="hello@example.com" />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5"><Phone className="size-3.5" /> Phone Number</label>
@@ -2067,24 +2138,29 @@ function ContentTab() {
       {section === 'stats' && (
         <UICard className="p-6">
           <h3 className="mb-5 font-heading text-base font-bold flex items-center gap-2"><BarChart3 className="size-4 text-primary" /> Stats Display</h3>
-          <p className="mb-4 text-sm text-muted-foreground">These numbers appear in the About section of the marketing page.</p>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <p className="mb-4 text-sm text-muted-foreground">Up to three figures in the About section (home page and About page). Leave a number empty to hide it.</p>
+          <div className="grid gap-6 sm:grid-cols-3">
             {[
-              { key: 'statHours' as const, label: 'Coaching Hours', sub: 'Shown as: "Coaching hours"', ph: '200+' },
-              { key: 'statLives' as const, label: 'Public Sector Years', sub: 'Shown as: "Years in the public sector"', ph: '20+' },
-              { key: 'statReturn' as const, label: 'Management Years', sub: 'Shown as: "Years in management"', ph: '14+' },
+              { key: 'statHours' as const, label: 'statHoursLabel' as const, title: 'Figure 1', ph: '200+', lph: 'Coaching hours', lphKa: 'კოუჩინგის საათი' },
+              { key: 'statLives' as const, label: 'statLivesLabel' as const, title: 'Figure 2', ph: '10+', lph: 'Years of experience', lphKa: 'წლიანი გამოცდილება' },
+              { key: 'statReturn' as const, label: 'statReturnLabel' as const, title: 'Figure 3', ph: '150+', lph: 'Clients', lphKa: 'კლიენტი' },
             ].map((s) => (
-              <div key={s.key}>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{s.label}</label>
-                <UIInput value={currentDraft[s.key] ?? ''} onChange={(e) => setDraft({ ...currentDraft, [s.key]: e.target.value })} placeholder={s.ph} />
-                <p className="mt-1 text-xs text-muted-foreground">{s.sub}</p>
+              <div key={s.key} className="space-y-2">
+                <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{s.title}</label>
+                <UIInput value={currentDraft[s.key] ?? ''} onChange={(e) => setDraft({ ...currentDraft, [s.key]: e.target.value })} placeholder={s.ph} aria-label={`${s.title} number`} />
+                <UIInput value={currentDraft[s.label] ?? ''} onChange={(e) => setDraft({ ...currentDraft, [s.label]: e.target.value })} placeholder={`Label: ${s.lph}`} aria-label={`${s.title} label`} />
+                <UIInput value={currentDraft[`${s.label}Ka`] ?? ''} onChange={(e) => setDraft({ ...currentDraft, [`${s.label}Ka`]: e.target.value })} placeholder={`KA: ${s.lphKa}`} aria-label={`${s.title} label in Georgian`} />
               </div>
             ))}
           </div>
           <div className="mt-5 rounded-2xl border border-dashed border-border bg-secondary/50 p-5">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-3">Preview</p>
             <div className="flex flex-wrap gap-8">
-              {[{ stat: currentDraft.statHours, label: 'Coaching hours' }, { stat: currentDraft.statLives, label: 'Years in the public sector' }, { stat: currentDraft.statReturn, label: 'Years in management' }].map((s) => (
+              {[
+                { stat: currentDraft.statHours, label: currentDraft.statHoursLabel || 'Coaching hours' },
+                { stat: currentDraft.statLives, label: currentDraft.statLivesLabel || 'Years of experience' },
+                { stat: currentDraft.statReturn, label: currentDraft.statReturnLabel || 'Clients' },
+              ].filter((s) => s.stat).map((s) => (
                 <div key={s.label}>
                   <p className="font-heading text-2xl font-bold text-primary">{s.stat}</p>
                   <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -2094,6 +2170,8 @@ function ContentTab() {
           </div>
         </UICard>
       )}
+
+      {section === 'about' && <ProfileEditor draft={currentDraft} setDraft={setDraft} />}
 
       {section === 'pillars' && (
         <div className="space-y-4">

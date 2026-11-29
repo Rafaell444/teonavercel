@@ -10,6 +10,22 @@ import { fileField, text } from '@/lib/server/validation'
 /** Public: the site settings (cached; see lib/server/public-content). */
 export const GET = handle(async () => json(await getSettings()))
 
+/** A list edited one item per line in the admin panel (blank lines dropped). */
+const lines = z
+  .array(text(600))
+  .max(30)
+  .transform((items) => items.filter(Boolean))
+
+/** Makes each field optional and adds its Georgian twin (`fieldKa`). */
+function bilingual<S extends Record<string, z.ZodTypeAny>>(fields: S) {
+  const out: Record<string, z.ZodTypeAny> = {}
+  for (const [key, schema] of Object.entries(fields)) {
+    out[key] = schema.optional()
+    out[`${key}Ka`] = schema.optional()
+  }
+  return out as { [K in keyof S as K | `${K & string}Ka`]: z.ZodOptional<S[K]> }
+}
+
 const patchSchema = z.object({
   brandName: text(60).optional(),
   heroBadge: text(200).optional(),
@@ -29,6 +45,21 @@ const patchSchema = z.object({
   statLives: text(20).optional(),
   statReturn: text(20).optional(),
   heroImage: fileField.optional(),
+  ...bilingual({
+    coachName: text(120),
+    aboutTitle: text(300),
+    aboutIntro: text(5000),
+    aboutStory: text(10000),
+    aboutPageTitle: text(300),
+    aboutPageSubtitle: text(2000),
+    focusAreas: lines,
+    credentials: lines,
+    facts: lines,
+    statHoursLabel: text(60),
+    statLivesLabel: text(60),
+    statReturnLabel: text(60),
+    demoNotice: text(300),
+  }),
 })
 
 export const PATCH = handle(async (req) => {

@@ -1,0 +1,81 @@
+/**
+ * The neutral demo coach used by the seed (and as a starting point when the
+ * site is shown to a prospective client). Every name and figure here is a
+ * sample: replace it in Admin → Content with the real coach's details.
+ */
+export const DEMO_SETTINGS = {
+  brandName: 'LUMEN',
+  heroBadge: 'ICF-accredited coach · Tbilisi & online',
+  heroBadgeKa: 'ICF-ის აკრედიტებული კოუჩი · თბილისი და ონლაინ',
+  heroTitle: 'Become the person your',
+  heroTitleKa: 'გახდი ის, ვისაც შენი',
+  heroHighlight: 'future',
+  heroHighlightKa: 'მომავალი',
+  heroSubtitle: 'Leadership, career and life coaching, one-to-one and in groups, in Georgian and English.',
+  heroSubtitleKa: 'ლიდერობის, კარიერისა და ცხოვრების კოუჩინგი, ინდივიდუალურად და ჯგუფურად, ქართულ და ინგლისურ ენებზე.',
+  footerTagline: 'Leadership, career and life coaching for people ready for their next step.',
+  footerTaglineKa: 'ლიდერობის, კარიერისა და ცხოვრების კოუჩინგი მათთვის, ვინც შემდეგი ნაბიჯისთვის მზადაა.',
+  contactEmail: 'hello@example.com',
+  contactPhone: '+995 500 00 00 00',
+  contactLocation: 'Tbilisi · Online',
+  statHours: '500+',
+  statLives: '12+',
+  statReturn: '150+',
+  statHoursLabel: 'Coaching hours',
+  statHoursLabelKa: 'კოუჩინგის საათი',
+  statLivesLabel: 'Years of experience',
+  statLivesLabelKa: 'წლიანი გამოცდილება',
+  statReturnLabel: 'Clients',
+  statReturnLabelKa: 'კლიენტი',
+
+  coachName: 'Elene',
+  coachNameKa: 'ელენე',
+  aboutTitle: 'Elene, leadership and life coach.',
+  aboutTitleKa: 'ელენე — ლიდერობისა და ცხოვრების კოუჩი.',
+  aboutIntro:
+    'Elene has spent more than twelve years leading people and teams before becoming a coach. With over 500 hours of coaching practice, she helps leaders and professionals find clarity, recognise their strengths and move through change with confidence.\n\nHer aim is simple: to help each client become a more self-aware, confident and effective version of themselves, at work and beyond.',
+  aboutIntroKa:
+    'ელენეს კოუჩად გახდომამდე თორმეტ წელზე მეტი ჰქონდა ადამიანებისა და გუნდების ხელმძღვანელობის გამოცდილება. 500-ზე მეტი საათის კოუჩინგური პრაქტიკით, ის ეხმარება ლიდერებსა და პროფესიონალებს სიცხადის პოვნაში, საკუთარი ძლიერი მხარეების გაცნობიერებასა და ცვლილებების თავდაჯერებულად გავლაში.\n\nმისი მიზანი მარტივია: დაეხმაროს თითოეულ კლიენტს, გახდეს უფრო გაცნობიერებული, თავდაჯერებული და ეფექტიანი — სამსახურშიც და მის მიღმაც.',
+  aboutStory:
+    'Her background covers project management, organisational development and building teams from scratch. That experience shapes a practical, grounded style of coaching that connects reflection with real action.\n\nOutside her work she loves travelling, reading and discovering new cultures and perspectives.',
+  aboutStoryKa:
+    'მისი გამოცდილება მოიცავს პროექტების მართვას, ორგანიზაციულ განვითარებასა და გუნდების ნულიდან შექმნას. სწორედ ეს გამოცდილება განსაზღვრავს მის პრაქტიკულ, მიწიერ სტილს, რომელიც ფიქრს რეალურ მოქმედებასთან აკავშირებს.\n\nსამსახურის მიღმა უყვარს მოგზაურობა, კითხვა და ახალი კულტურებისა და ხედვების აღმოჩენა.',
+  aboutPageTitle: 'Coaching for strong, motivated and resilient people.',
+  aboutPageTitleKa: 'კოუჩინგი ძლიერი, მოტივირებული და მდგრადი ადამიანებისთვის.',
+  aboutPageSubtitle: 'LUMEN is the coaching practice of Elene, an ICF-accredited coach working with leaders, teams and individuals in Georgian and English.',
+  aboutPageSubtitleKa: 'LUMEN არის ელენეს კოუჩინგის პრაქტიკა. ელენე ICF-ის აკრედიტებული კოუჩია და მუშაობს ლიდერებთან, გუნდებთან და ინდივიდუალურ კლიენტებთან ქართულ და ინგლისურ ენებზე.',
+  focusAreas: [
+    'Leadership development | Helping leaders recognise their strengths, overcome challenges and lead with confidence.',
+    'Teams and collaboration | Team coaching for healthier relationships, clearer roles and better results together.',
+    'Career and life transitions | Support through career changes, new roles and big personal decisions.',
+  ],
+  focusAreasKa: [
+    'ლიდერობის განვითარება | ლიდერებს ეხმარება ძლიერი მხარეების გაცნობიერებაში, გამოწვევების გადალახვასა და თავდაჯერებულ ხელმძღვანელობაში.',
+    'გუნდები და თანამშრომლობა | გუნდების კოუჩინგი ჯანსაღი ურთიერთობების, მკაფიო როლებისა და უკეთესი ერთობლივი შედეგებისთვის.',
+    'კარიერული და ცხოვრებისეული ცვლილებები | მხარდაჭერა კარიერის შეცვლის, ახალი როლისა და მნიშვნელოვანი პირადი გადაწყვეტილებების დროს.',
+  ],
+  credentials: [
+    'Associate Certified Coach (ACC) | International Coaching Federation',
+    'Professional coach training programme | Accredited coach training provider',
+    'Team coaching certificate | Accredited coach training provider',
+  ],
+  credentialsKa: [
+    'ასოცირებული სერტიფიცირებული კოუჩი (ACC) | საერთაშორისო კოუჩინგის ფედერაცია (ICF)',
+    'კოუჩების პროფესიული მომზადების პროგრამა | აკრედიტებული სასწავლო პროვაიდერი',
+    'გუნდების კოუჩინგის სერტიფიკატი | აკრედიტებული სასწავლო პროვაიდერი',
+  ],
+  facts: [
+    'Specialisms | Leadership, team and life coaching',
+    'Coaching practice | 500+ hours',
+    'Working languages | Georgian, English',
+    'Sessions | In Tbilisi and online',
+  ],
+  factsKa: [
+    'სპეციალიზაცია | ლიდერობის, გუნდებისა და ცხოვრების კოუჩინგი',
+    'კოუჩინგის პრაქტიკა | 500+ საათი',
+    'სამუშაო ენები | ქართული, ინგლისური',
+    'სესიები | თბილისში და ონლაინ',
+  ],
+  demoNotice: 'Demo website · all names and content are samples',
+  demoNoticeKa: 'სადემონსტრაციო ვებსაიტი · ყველა სახელი და ტექსტი ნიმუშია',
+}

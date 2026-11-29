@@ -7,8 +7,10 @@ import { useLogin, useLogout, useMe } from '@/lib/hooks/useAuth'
 import { bootstrapAccessToken } from '@/lib/api'
 import Link from 'next/link'
 import { SWRConfig } from 'swr'
+import { useBrand } from '@/lib/hooks/useProfile'
 
 function AdminShell() {
+  const brand = useBrand()
   const loginFn = useLogin()
   const logoutFn = useLogout()
   const { user: currentUser, isLoading } = useMe()
@@ -60,7 +62,7 @@ function AdminShell() {
               <Shield className="size-3.5 text-primary-foreground" />
             </div>
             <span className="font-heading text-sm font-bold tracking-tight">
-              TEONA<span className="text-primary">.</span> Admin
+              {brand}<span className="text-primary">.</span> Admin
             </span>
           </div>
           <div className="flex items-center gap-3">

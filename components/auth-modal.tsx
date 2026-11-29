@@ -7,6 +7,7 @@ import { UIButton, UIInput } from '@/components/ui-kit'
 import { useLogin, useRegister } from '@/lib/hooks/useAuth'
 import { getErrorMessage } from '@/lib/api'
 import { useT } from '@/lib/i18n'
+import { useBrand } from '@/lib/hooks/useProfile'
 import { useDialogFocus } from '@/lib/hooks/useDialogFocus'
 
 export function AuthModal({
@@ -22,6 +23,7 @@ export function AuthModal({
 }) {
   const isRegister = mode === 'register'
   const t = useT()
+  const brand = useBrand()
   const fid = useId()
   const panelRef = useDialogFocus<HTMLDivElement>()
   const loginFn = useLogin()
@@ -85,7 +87,7 @@ export function AuthModal({
         </button>
 
         <span className="font-heading text-2xl font-bold">
-          TEONA<span className="text-primary">.</span>
+          {brand}<span className="text-primary">.</span>
         </span>
         <h2 id={`${fid}-title`} className="mt-5 font-heading text-3xl font-bold tracking-tight text-balance">
           {isRegister ? t('auth.title.register') : t('auth.title.login')}

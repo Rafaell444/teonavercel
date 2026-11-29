@@ -18,6 +18,7 @@ import { useTestimonials } from '@/lib/hooks/useTestimonials'
 import { usePillars, useSiteSettings } from '@/lib/hooks/useContent'
 import { ConsultationButton, ConsultationCTA } from '@/components/consultation-modal'
 import { useT, useLocalized, useLocale, translate, fmt } from '@/lib/i18n'
+import { useCoachProfile } from '@/lib/hooks/useProfile'
 
 const fadeUp = {
   hidden: { opacity: 0, y: 32 },
@@ -375,13 +376,10 @@ function Testimonials() {
 
 /* ----------------------------- About ----------------------------- */
 function About({ onBook }: { onBook: () => void }) {
-  const { settings } = useSiteSettings()
   const t = useT()
-  const stats = [
-    { stat: settings?.statHours, label: t('about.stat.hours') },
-    { stat: settings?.statLives, label: t('about.stat.years') },
-    { stat: settings?.statReturn, label: t('about.stat.management') },
-  ]
+  // Edited in Admin → Content → About & Profile
+  const profile = useCoachProfile()
+  const stats = profile.stats
   return (
     <section id="about" className="bg-background py-16 sm:py-24">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 sm:gap-14 lg:grid-cols-2">
@@ -389,7 +387,7 @@ function About({ onBook }: { onBook: () => void }) {
           <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl lg:max-w-none">
             <Image
               src="/coach.webp"
-              alt={t('about.image_alt')}
+              alt={profile.name || t('about.image_alt')}
               fill
               className="object-cover"
             />
@@ -398,11 +396,12 @@ function About({ onBook }: { onBook: () => void }) {
         <Reveal delay={0.1}>
           <Eyebrow>{t('about.eyebrow')}</Eyebrow>
           <h2 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-tight text-balance sm:text-5xl">
-            {t('about.title')}
+            {profile.title}
           </h2>
           <div className="mt-6 space-y-5 text-muted-foreground leading-relaxed">
-            <p>{t('about.p1')}</p>
-            <p>{t('about.p2')}</p>
+            {profile.intro.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </div>
           <div className="mt-8 flex flex-wrap gap-x-8 gap-y-5">
             {stats.map((s) => (

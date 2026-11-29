@@ -38,6 +38,39 @@ export interface SiteSettings {
   statLives: string
   statReturn: string
   heroImage: string | null
+  /* Coach profile (About section and About page). Each text has a Georgian twin ending in Ka. */
+  coachName: string
+  coachNameKa: string
+  aboutTitle: string
+  aboutTitleKa: string
+  /** Shown on the home page and the About page; paragraphs separated by a blank line. */
+  aboutIntro: string
+  aboutIntroKa: string
+  /** Extra paragraphs shown only on the About page. */
+  aboutStory: string
+  aboutStoryKa: string
+  aboutPageTitle: string
+  aboutPageTitleKa: string
+  aboutPageSubtitle: string
+  aboutPageSubtitleKa: string
+  /** One per line, "Title | Description". */
+  focusAreas: string[]
+  focusAreasKa: string[]
+  /** One per line, "Qualification | Issuer". */
+  credentials: string[]
+  credentialsKa: string[]
+  /** One per line, "Label | Value". */
+  facts: string[]
+  factsKa: string[]
+  statHoursLabel: string
+  statHoursLabelKa: string
+  statLivesLabel: string
+  statLivesLabelKa: string
+  statReturnLabel: string
+  statReturnLabelKa: string
+  /** When set, a small notice is shown and search engines are asked not to index the site. */
+  demoNotice: string
+  demoNoticeKa: string
 }
 
 export function usePillars() {
