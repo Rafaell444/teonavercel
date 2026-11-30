@@ -77,11 +77,13 @@ function Hero({ onBook, onQuiz }: { onBook: () => void; onQuiz: () => void }) {
   // Punctuation hugs the highlighted words; further words get a space
   const heroTail = /^[\p{L}\p{N}]/u.test(heroSuffix) ? ` ${heroSuffix}` : heroSuffix
   return (
-    <section className="relative isolate overflow-hidden bg-background">
+    <section className="relative isolate overflow-hidden bg-foreground text-background">
+      {/* Warm glow behind the photo so the dark screen is not flat */}
+      <div className="pointer-events-none absolute -right-40 top-1/2 -z-10 size-[44rem] -translate-y-1/2 rounded-full bg-primary/15 blur-3xl" aria-hidden />
       <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pb-16 pt-28 sm:pt-36 lg:min-h-[100svh] lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-20">
         <motion.div variants={heroStagger} initial="hidden" animate="show">
           <motion.div variants={heroItem}>
-            <UIBadge className="mb-6">
+            <UIBadge className="mb-6 border-background/20 bg-background/10 text-background">
               <Star className="size-3 fill-primary text-primary" />
               {l(settings?.heroBadge, settings?.heroBadgeKa)}
             </UIBadge>
@@ -91,7 +93,7 @@ function Hero({ onBook, onQuiz }: { onBook: () => void; onQuiz: () => void }) {
             <span className="text-primary italic">{heroHighlight}</span>
             {heroTail}
           </motion.h1>
-          <motion.p variants={heroItem} className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <motion.p variants={heroItem} className="mt-6 max-w-xl text-base leading-relaxed text-background/75 sm:text-lg">
             {l(settings?.heroSubtitle, settings?.heroSubtitleKa)}
           </motion.p>
           <motion.div variants={heroItem} className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
@@ -99,10 +101,10 @@ function Hero({ onBook, onQuiz }: { onBook: () => void; onQuiz: () => void }) {
               {t('hero.book')}
               <ArrowRight className="size-4" />
             </UIButton>
-            <UIButton variant="outline" onClick={onQuiz} className="w-full sm:w-auto">
+            <UIButton variant="ghost" onClick={onQuiz} className="w-full text-background sm:w-auto">
               {t('hero.quiz')}
             </UIButton>
-            <ConsultationButton className="w-full sm:w-auto" />
+            <ConsultationButton className="w-full border-background/40 text-background hover:bg-background/10 sm:w-auto" />
           </motion.div>
         </motion.div>
 
@@ -113,14 +115,14 @@ function Hero({ onBook, onQuiz }: { onBook: () => void; onQuiz: () => void }) {
           className="relative mx-auto w-full max-w-sm lg:max-w-md"
         >
           {/* Soft block behind the photo, offset to the top right */}
-          <div className="absolute inset-0 translate-x-3 -translate-y-3 rounded-3xl bg-primary/15 sm:translate-x-5 sm:-translate-y-5" aria-hidden />
+          <div className="absolute inset-0 translate-x-3 -translate-y-3 rounded-3xl bg-primary/40 sm:translate-x-5 sm:-translate-y-5" aria-hidden />
           {/* Wait for the settings so the placeholder is not swapped for a photo once they arrive */}
           {settings ? (
             <div className="relative rounded-3xl bg-background">
               <CoachPhoto src={profile.heroPhoto} name={profile.name || profile.brand} priority />
             </div>
           ) : (
-            <div className="relative aspect-[4/5] w-full rounded-3xl bg-secondary" />
+            <div className="relative aspect-[4/5] w-full rounded-3xl bg-background/10" />
           )}
         </motion.div>
       </div>
