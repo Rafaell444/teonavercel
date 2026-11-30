@@ -44,7 +44,7 @@ import { useVouchers, createVoucher, updateVoucher, deleteVoucher } from '@/lib/
 import type { Voucher } from '@/lib/hooks/useVouchers'
 import { useTestimonials, createTestimonial, updateTestimonial, deleteTestimonial } from '@/lib/hooks/useTestimonials'
 import { useMessages, markMessageRead, deleteMessage } from '@/lib/hooks/useMessages'
-import { usePillars, useSiteSettings, updateSiteSettings, updateSiteSettingsWithImage, createPillar, updatePillar, deletePillar, useCertificates, uploadCertificate, deleteCertificate } from '@/lib/hooks/useContent'
+import { usePillars, useSiteSettings, updateSiteSettings, updateSiteSettingsWithImage, clearSiteImage, createPillar, updatePillar, deletePillar, useCertificates, uploadCertificate, deleteCertificate } from '@/lib/hooks/useContent'
 import { useConsultationSlots, useConsultationBookings, createConsultationSlot, deleteConsultationSlot } from '@/lib/hooks/useConsultations'
 import type { ConsultationSlot, ConsultationBooking } from '@/lib/hooks/useConsultations'
 import { useMe } from '@/lib/hooks/useAuth'
@@ -1822,6 +1822,54 @@ type ContentSection = 'hero' | 'about' | 'contact' | 'stats' | 'pillars' | 'cert
 type TextKey = {
   [K in keyof SiteSettings]: SiteSettings[K] extends string ? (K extends `${string}Ka` ? never : K) : never
 }[keyof SiteSettings]
+/** Upload or remove one of the site photos; saves straight away. */
+function ImageSetting({ field, label, hint, current }: { field: 'heroImage' | 'coachImage'; label: string; hint: string; current: string | null }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const run = async (work: () => Promise<unknown>) => {
+    setBusy(true)
+    setError('')
+    try {
+      await work()
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div>
+      <p className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+      <p className="mb-2 text-xs text-muted-foreground">{hint}</p>
+      {current && (
+        <div className="mb-2 flex items-end gap-3">
+          <img src={current} alt={`${label} preview`} className="h-28 w-auto rounded-lg object-cover" />
+          <UIButton size="sm" variant="outline" disabled={busy} onClick={() => run(() => clearSiteImage(field))}>
+            <Trash2 className="size-3.5" /> Remove photo
+          </UIButton>
+        </div>
+      )}
+      <input
+        type="file"
+        accept="image/*"
+        disabled={busy}
+        aria-label={label}
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (!file) return
+          const fd = new FormData()
+          fd.append(field, file)
+          void run(() => updateSiteSettingsWithImage(fd))
+        }}
+        className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20"
+      />
+      {busy && <p className="mt-1 text-xs text-muted-foreground">Saving…</p>}
+      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}
+
 type ListKey = 'focusAreas' | 'credentials' | 'facts'
 
 const fieldClass =
@@ -1872,8 +1920,10 @@ function ProfileEditor({ draft, setDraft }: { draft: SiteSettings; setDraft: (d:
         <p className="mt-1 text-sm text-muted-foreground">The coach shown on the home page and the About page. English on the left, Georgian on the right; an empty Georgian field shows the English text. Empty lists are hidden.</p>
       </div>
       {text('coachName', 'Coach name', 'Nino Example')}
+      <ImageSetting field="coachImage" label="Coach photo" hint='A portrait, taller than wide. Until one is uploaded the site shows a "your photo here" card.' current={draft.coachImage ?? null} />
       {text('aboutTitle', 'About heading (home + About page)', 'Nino, leadership and life coach.')}
       {text('aboutIntro', 'Short biography (home + About page)', 'A few sentences. Leave an empty line between paragraphs.', 5)}
+      {text('aboutQuote', 'Quote from the coach (shown large)', 'One or two sentences in the coach\'s own words.', 2)}
       {text('aboutStory', 'More about the coach (About page only)', 'Experience, approach, interests. Empty line between paragraphs.', 6)}
       {text('aboutPageTitle', 'About page title', 'Coaching for strong, motivated leaders.')}
       {text('aboutPageSubtitle', 'About page introduction', 'One or two sentences under the title.', 3)}
@@ -2054,12 +2104,16 @@ function ContentTab() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Title (before highlight)</label>
-                <UIInput value={currentDraft.heroTitle ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroTitle: e.target.value })} placeholder="Become the person your" />
+                <UIInput value={currentDraft.heroTitle ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroTitle: e.target.value })} placeholder="Clarity for your" />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Highlighted Word</label>
-                <UIInput value={currentDraft.heroHighlight ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroHighlight: e.target.value })} placeholder="future" />
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Highlighted Words</label>
+                <UIInput value={currentDraft.heroHighlight ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroHighlight: e.target.value })} placeholder="next step" />
               </div>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Headline Ending (after the highlight)</label>
+              <UIInput value={currentDraft.heroSuffix ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroSuffix: e.target.value })} placeholder="." />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Hero Subtitle</label>
@@ -2086,6 +2140,10 @@ function ContentTab() {
               </div>
             </div>
             <div>
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Headline Ending (KA)</label>
+              <UIInput value={currentDraft.heroSuffixKa ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroSuffixKa: e.target.value })} placeholder="." />
+            </div>
+            <div>
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Hero Subtitle (KA)</label>
               <textarea value={currentDraft.heroSubtitleKa ?? ''} onChange={(e) => setDraft({ ...currentDraft, heroSubtitleKa: e.target.value })} rows={3} placeholder="ქვესათაური ქართულად" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30" />
             </div>
@@ -2094,35 +2152,12 @@ function ContentTab() {
               <textarea value={currentDraft.footerTaglineKa ?? ''} onChange={(e) => setDraft({ ...currentDraft, footerTaglineKa: e.target.value })} rows={2} placeholder="ქვედა ტექსტი ქართულად" className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30" />
             </div>
             <hr className="border-border" />
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Hero Background Image</label>
-              {settings?.heroImage && (
-                <img src={settings.heroImage} alt="Hero preview" className="mb-2 h-24 w-auto rounded-lg object-cover" />
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0]
-                  if (!file) return
-                  const fd = new FormData()
-                  fd.append('heroImage', file)
-                  try {
-                    await updateSiteSettingsWithImage(fd)
-                    setSaved(true)
-                    setTimeout(() => setSaved(false), 2500)
-                  } catch (err) {
-                    setContentError(getErrorMessage(err))
-                  }
-                }}
-                className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20"
-              />
-            </div>
+            <ImageSetting field="heroImage" label="First Screen Photo" hint="Shown beside the headline. Leave empty to use the coach photo from About & Profile." current={settings?.heroImage ?? null} />
           </div>
           <div className="mt-5 rounded-2xl border border-dashed border-border bg-secondary/50 p-5">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-2">Live preview</p>
             <p className="text-xs text-muted-foreground mb-1">{currentDraft.heroBadge}</p>
-            <p className="font-heading text-lg font-bold">{currentDraft.heroTitle} <span className="text-primary italic">{currentDraft.heroHighlight}</span> is waiting for.</p>
+            <p className="font-heading text-lg font-bold">{currentDraft.heroTitle} <span className="text-primary italic">{currentDraft.heroHighlight}</span>{currentDraft.heroSuffix}</p>
             <p className="mt-2 text-sm text-muted-foreground">{currentDraft.heroSubtitle}</p>
           </div>
         </UICard>

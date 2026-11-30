@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import Image from 'next/image'
 import { ArrowRight, Award, X } from 'lucide-react'
 import { UIButton, Eyebrow } from '@/components/ui-kit'
 import { SiteFooter } from '@/components/site-footer'
+import { CoachPhoto, CoachQuote, StatCards } from '@/components/coach-profile'
 import { useCertificates } from '@/lib/hooks/useContent'
 import { useCoachProfile } from '@/lib/hooks/useProfile'
 import { useT } from '@/lib/i18n'
@@ -35,29 +35,19 @@ export function AboutPage({ onBook, onNavigate }: { onBook: () => void; onNaviga
         </motion.div>
 
         <div className="mt-12 grid items-center gap-10 sm:mt-16 sm:gap-14 lg:grid-cols-2">
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl lg:max-w-none">
-            <Image src="/coach.webp" alt={profile.name || t('about.image_alt')} fill className="object-cover" />
-          </div>
+          <CoachPhoto src={profile.photo} name={profile.name || profile.brand} className="mx-auto max-w-md lg:max-w-none" />
           <div>
             <Eyebrow>{t('about.eyebrow')}</Eyebrow>
             <h2 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-tight text-balance sm:text-4xl">
               {profile.title}
             </h2>
-            <div className="mt-6 space-y-5 text-muted-foreground leading-relaxed">
+            <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
               {[...profile.intro, ...profile.story].map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
             </div>
-            {profile.stats.length > 0 && (
-              <div className="mt-8 flex flex-wrap gap-x-8 gap-y-5">
-                {profile.stats.map((s) => (
-                  <div key={s.label}>
-                    <p className="font-heading text-3xl font-bold text-primary sm:text-4xl">{s.stat}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
-                  </div>
-                ))}
-              </div>
-            )}
+            <CoachQuote quote={profile.quote} className="mt-8" />
+            <StatCards stats={profile.stats} className="mt-8" />
             <UIButton size="lg" onClick={onBook} className="mt-10 w-full sm:w-auto">
               {t('about.cta')}
               <ArrowRight className="size-4" />

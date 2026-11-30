@@ -17,8 +17,9 @@ import { useEvents } from '@/lib/hooks/useEvents'
 import { useTestimonials } from '@/lib/hooks/useTestimonials'
 import { usePillars, useSiteSettings } from '@/lib/hooks/useContent'
 import { ConsultationButton, ConsultationCTA } from '@/components/consultation-modal'
-import { useT, useLocalized, useLocale, translate, fmt } from '@/lib/i18n'
+import { useT, useLocalized, useLocale, fmt } from '@/lib/i18n'
 import { useCoachProfile } from '@/lib/hooks/useProfile'
+import { CoachPhoto, CoachQuote, StatCards } from '@/components/coach-profile'
 
 const fadeUp = {
   hidden: { opacity: 0, y: 32 },
@@ -61,57 +62,36 @@ function Reveal({
 /* ----------------------------- Hero ----------------------------- */
 function Hero({ onBook, onQuiz }: { onBook: () => void; onQuiz: () => void }) {
   const { settings } = useSiteSettings()
+  const profile = useCoachProfile()
   const t = useT()
   const l = useLocalized()
   const locale = useLocale()
-  // The headline is three pieces (title + highlighted word + closing words). The
-  // title comes from the admin panel and may exist in English only, so all three
-  // follow the language of the title actually shown instead of mixing two languages.
+  // The headline is three pieces (title + highlighted words + ending). The title
+  // comes from the admin panel and may exist in English only, so all three follow
+  // the language of the title actually shown instead of mixing two languages.
   const heroLocale = locale === 'ka' && settings?.heroTitleKa ? 'ka' : 'en'
   const heroTitle = heroLocale === 'ka' ? settings?.heroTitleKa : settings?.heroTitle
   const heroHighlight =
     heroLocale === 'ka' ? settings?.heroHighlightKa || settings?.heroHighlight : settings?.heroHighlight
+  const heroSuffix = (heroLocale === 'ka' ? settings?.heroSuffixKa : settings?.heroSuffix) ?? ''
+  // Punctuation hugs the highlighted words; further words get a space
+  const heroTail = /^[\p{L}\p{N}]/u.test(heroSuffix) ? ` ${heroSuffix}` : heroSuffix
   return (
-    <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-foreground">
-      {/* Slow settle on load; the section clips the overscale */}
-      <motion.div
-        initial={{ scale: 1.08 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-0"
-      >
-        {/* Wait for the settings so the image is not swapped once they arrive */}
-        {settings && (
-          <Image
-            src={settings.heroImage ?? '/hero.webp'}
-            alt={t('hero.image_alt')}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover opacity-60"
-          />
-        )}
-      </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-t from-foreground via-foreground/70 to-foreground/30" />
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-12 pt-28">
-        <motion.div
-          variants={heroStagger}
-          initial="hidden"
-          animate="show"
-          className="max-w-3xl text-background"
-        >
+    <section className="relative isolate overflow-hidden bg-background">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pb-16 pt-28 sm:pt-36 lg:min-h-[100svh] lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-20">
+        <motion.div variants={heroStagger} initial="hidden" animate="show">
           <motion.div variants={heroItem}>
-            <UIBadge className="mb-6 border-background/20 bg-background/10 text-background">
+            <UIBadge className="mb-6">
               <Star className="size-3 fill-primary text-primary" />
               {l(settings?.heroBadge, settings?.heroBadgeKa)}
             </UIBadge>
           </motion.div>
-          <motion.h1 variants={heroItem} className="font-heading text-4xl font-bold leading-[1.07] tracking-tight text-balance break-words sm:text-6xl lg:text-7xl">
+          <motion.h1 variants={heroItem} className="font-heading text-4xl font-bold leading-[1.07] tracking-tight text-balance break-words sm:text-6xl xl:text-7xl">
             {heroTitle}{' '}
-            <span className="text-primary italic">{heroHighlight}</span>{' '}
-            {settings && translate('hero.suffix', heroLocale)}
+            <span className="text-primary italic">{heroHighlight}</span>
+            {heroTail}
           </motion.h1>
-          <motion.p variants={heroItem} className="mt-6 max-w-xl text-base leading-relaxed text-background/75 sm:text-lg">
+          <motion.p variants={heroItem} className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             {l(settings?.heroSubtitle, settings?.heroSubtitleKa)}
           </motion.p>
           <motion.div variants={heroItem} className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
@@ -119,15 +99,29 @@ function Hero({ onBook, onQuiz }: { onBook: () => void; onQuiz: () => void }) {
               {t('hero.book')}
               <ArrowRight className="size-4" />
             </UIButton>
-            <UIButton
-              variant="ghost"
-              onClick={onQuiz}
-              className="w-full text-background sm:w-auto"
-            >
+            <UIButton variant="outline" onClick={onQuiz} className="w-full sm:w-auto">
               {t('hero.quiz')}
             </UIButton>
-            <ConsultationButton className="w-full border-background/40 text-background hover:bg-background/10 sm:w-auto" />
+            <ConsultationButton className="w-full sm:w-auto" />
           </motion.div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto w-full max-w-sm lg:max-w-md"
+        >
+          {/* Soft block behind the photo, offset to the top right */}
+          <div className="absolute inset-0 translate-x-3 -translate-y-3 rounded-3xl bg-primary/15 sm:translate-x-5 sm:-translate-y-5" aria-hidden />
+          {/* Wait for the settings so the placeholder is not swapped for a photo once they arrive */}
+          {settings ? (
+            <div className="relative rounded-3xl bg-background">
+              <CoachPhoto src={profile.heroPhoto} name={profile.name || profile.brand} priority />
+            </div>
+          ) : (
+            <div className="relative aspect-[4/5] w-full rounded-3xl bg-secondary" />
+          )}
         </motion.div>
       </div>
     </section>
@@ -379,40 +373,24 @@ function About({ onBook }: { onBook: () => void }) {
   const t = useT()
   // Edited in Admin → Content → About & Profile
   const profile = useCoachProfile()
-  const stats = profile.stats
   return (
     <section id="about" className="bg-background py-16 sm:py-24">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 sm:gap-14 lg:grid-cols-2">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 sm:gap-14 lg:grid-cols-[1fr_1.15fr]">
         <Reveal>
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-3xl lg:max-w-none">
-            <Image
-              src="/coach.webp"
-              alt={profile.name || t('about.image_alt')}
-              fill
-              className="object-cover"
-            />
-          </div>
+          <CoachPhoto src={profile.photo} name={profile.name || profile.brand} className="mx-auto max-w-md lg:max-w-none" />
         </Reveal>
         <Reveal delay={0.1}>
           <Eyebrow>{t('about.eyebrow')}</Eyebrow>
           <h2 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-tight text-balance sm:text-5xl">
             {profile.title}
           </h2>
-          <div className="mt-6 space-y-5 text-muted-foreground leading-relaxed">
+          <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
             {profile.intro.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </div>
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-5">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <p className="font-heading text-3xl font-bold text-primary sm:text-4xl">
-                  {s.stat}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
-              </div>
-            ))}
-          </div>
+          <CoachQuote quote={profile.quote} className="mt-8" />
+          <StatCards stats={profile.stats} className="mt-8" />
           <UIButton size="lg" onClick={onBook} className="mt-10 w-full sm:w-auto">
             {t('about.cta')}
             <ArrowRight className="size-4" />

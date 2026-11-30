@@ -7,10 +7,13 @@ export const DEMO_SETTINGS = {
   brandName: 'LUMEN',
   heroBadge: 'ICF-accredited coach · Tbilisi & online',
   heroBadgeKa: 'ICF-ის აკრედიტებული კოუჩი · თბილისი და ონლაინ',
-  heroTitle: 'Become the person your',
-  heroTitleKa: 'გახდი ის, ვისაც შენი',
-  heroHighlight: 'future',
-  heroHighlightKa: 'მომავალი',
+  // Headline = title + highlighted words + ending: "Clarity for your next step."
+  heroTitle: 'Clarity for your',
+  heroTitleKa: 'სიცხადე შენი',
+  heroHighlight: 'next step',
+  heroHighlightKa: 'შემდეგი ნაბიჯისთვის',
+  heroSuffix: '.',
+  heroSuffixKa: '.',
   heroSubtitle: 'Leadership, career and life coaching, one-to-one and in groups, in Georgian and English.',
   heroSubtitleKa: 'ლიდერობის, კარიერისა და ცხოვრების კოუჩინგი, ინდივიდუალურად და ჯგუფურად, ქართულ და ინგლისურ ენებზე.',
   footerTagline: 'Leadership, career and life coaching for people ready for their next step.',
@@ -33,9 +36,11 @@ export const DEMO_SETTINGS = {
   aboutTitle: 'Elene, leadership and life coach.',
   aboutTitleKa: 'ელენე — ლიდერობისა და ცხოვრების კოუჩი.',
   aboutIntro:
-    'Elene has spent more than twelve years leading people and teams before becoming a coach. With over 500 hours of coaching practice, she helps leaders and professionals find clarity, recognise their strengths and move through change with confidence.\n\nHer aim is simple: to help each client become a more self-aware, confident and effective version of themselves, at work and beyond.',
+    'Elene led people and teams for more than twelve years before becoming a coach. Today she helps leaders and professionals find clarity and move through change with confidence.\n\nShe works one-to-one and with teams, in Georgian and English.',
   aboutIntroKa:
-    'ელენეს კოუჩად გახდომამდე თორმეტ წელზე მეტი ჰქონდა ადამიანებისა და გუნდების ხელმძღვანელობის გამოცდილება. 500-ზე მეტი საათის კოუჩინგური პრაქტიკით, ის ეხმარება ლიდერებსა და პროფესიონალებს სიცხადის პოვნაში, საკუთარი ძლიერი მხარეების გაცნობიერებასა და ცვლილებების თავდაჯერებულად გავლაში.\n\nმისი მიზანი მარტივია: დაეხმაროს თითოეულ კლიენტს, გახდეს უფრო გაცნობიერებული, თავდაჯერებული და ეფექტიანი — სამსახურშიც და მის მიღმაც.',
+    'კოუჩად გახდომამდე ელენე თორმეტ წელზე მეტხანს ხელმძღვანელობდა ადამიანებსა და გუნდებს. დღეს ის ეხმარება ლიდერებსა და პროფესიონალებს სიცხადის პოვნასა და ცვლილებების თავდაჯერებულად გავლაში.\n\nმუშაობს ინდივიდუალურად და გუნდებთან, ქართულ და ინგლისურ ენებზე.',
+  aboutQuote: 'My role is not to give you answers. It is to help you find your own, and act on them.',
+  aboutQuoteKa: 'ჩემი როლი პასუხების მოცემა არ არის — გეხმარები, იპოვო საკუთარი პასუხები და იმოქმედო მათ მიხედვით.',
   aboutStory:
     'Her background covers project management, organisational development and building teams from scratch. That experience shapes a practical, grounded style of coaching that connects reflection with real action.\n\nOutside her work she loves travelling, reading and discovering new cultures and perspectives.',
   aboutStoryKa:

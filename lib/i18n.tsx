@@ -23,7 +23,6 @@ const translations: Record<string, Record<Locale, string>> = {
   'hero.book': { ka: 'სესიის დაჯავშნა', en: 'Book a Session' },
   'hero.quiz': { ka: 'გაიარე ტესტი', en: 'Take the Vibe Check' },
   'hero.consultation': { ka: 'უფასო კონსულტაცია', en: 'Free Consultation' },
-  'hero.suffix': { ka: 'ელის.', en: 'is waiting for.' },
 
   // Nav dropdown descriptions
   'nav.groups.desc': { ka: 'ჯგუფური კოუჩინგ სესიები', en: 'Round-table breakthrough circles' },
@@ -204,8 +203,8 @@ const translations: Record<string, Record<Locale, string>> = {
   'nav.tier': { ka: 'დონე: {tier}', en: '{tier} tier' },
 
   // Home
-  'hero.image_alt': { ka: 'კოუჩი სცენაზე, დრამატულ განათებაში', en: 'Coach on stage in dramatic light' },
   'about.image_alt': { ka: 'კოუჩის პორტრეტი', en: 'Portrait of the coach' },
+  'about.photo_placeholder': { ka: 'თქვენი ფოტო აქ', en: 'Your photo here' },
   'events.upcoming': { ka: 'მალე', en: 'Upcoming' },
   'events.heading': { ka: 'ცოცხალი სესიები და სემინარები', en: 'Live sessions & seminars' },
   'events.reserve': { ka: 'ადგილის დაჯავშნა', en: 'Reserve seat' },

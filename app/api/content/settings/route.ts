@@ -45,12 +45,18 @@ const patchSchema = z.object({
   statLives: text(20).optional(),
   statReturn: text(20).optional(),
   heroImage: fileField.optional(),
+  heroSuffix: text(100).optional(),
+  heroSuffixKa: text(100).optional(),
+  coachImage: fileField.optional(),
+  /** Removes an uploaded photo so the placeholder shows again. */
+  clearImage: z.enum(['heroImage', 'coachImage']).optional(),
   paymentsVisible: z.boolean().optional(),
   ...bilingual({
     coachName: text(120),
     aboutTitle: text(300),
     aboutIntro: text(5000),
     aboutStory: text(10000),
+    aboutQuote: text(600),
     aboutPageTitle: text(300),
     aboutPageSubtitle: text(2000),
     focusAreas: lines,
@@ -65,11 +71,14 @@ const patchSchema = z.object({
 
 export const PATCH = handle(async (req) => {
   await requireAdmin(req)
-  const { heroImage, ...fields } = await parseBody(req, patchSchema)
+  const { heroImage, coachImage, clearImage, ...fields } = await parseBody(req, patchSchema)
   const patch: Record<string, unknown> = compact(fields)
-  if (heroImage) {
-    const previous = (await readSettings()).heroImage
-    patch.heroImage = await uploadFile(heroImage, 'hero', { imagesOnly: true })
+  const uploads = { heroImage, coachImage }
+  for (const field of ['heroImage', 'coachImage'] as const) {
+    const file = uploads[field]
+    if (!file && clearImage !== field) continue
+    const previous = (await readSettings())[field]
+    patch[field] = file ? await uploadFile(file, field === 'heroImage' ? 'hero' : 'coach', { imagesOnly: true }) : null
     await deleteFile(previous)
   }
   if (Object.keys(patch).length) {

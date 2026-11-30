@@ -29,7 +29,7 @@ const WEBP_QUALITY = 82
 
 export const FILES_ROUTE = '/api/files'
 
-export type UploadFolder = 'hero' | 'events' | 'certificates' | 'vault'
+export type UploadFolder = 'hero' | 'coach' | 'events' | 'certificates' | 'vault'
 
 export interface StoredFileMeta {
   name: string

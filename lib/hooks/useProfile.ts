@@ -43,6 +43,11 @@ export function useCoachProfile() {
     title: (l(s?.aboutTitle, s?.aboutTitleKa) as string) || t('about.title'),
     intro: intro.length ? intro : [t('about.p1')],
     story: paragraphs(l(s?.aboutStory, s?.aboutStoryKa)),
+    quote: (l(s?.aboutQuote, s?.aboutQuoteKa) as string) || '',
+    /** Uploaded coach photo; null shows the "your photo here" placeholder. */
+    photo: s?.coachImage ?? null,
+    /** First-screen photo: its own upload, or the coach photo. */
+    heroPhoto: s?.heroImage ?? s?.coachImage ?? null,
     pageTitle: (l(s?.aboutPageTitle, s?.aboutPageTitleKa) as string) || t('aboutPage.title'),
     pageSubtitle: (l(s?.aboutPageSubtitle, s?.aboutPageSubtitleKa) as string) || '',
     focus: pairs(l(s?.focusAreas, s?.focusAreasKa)),

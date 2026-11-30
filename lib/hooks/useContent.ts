@@ -38,6 +38,14 @@ export interface SiteSettings {
   statLives: string
   statReturn: string
   heroImage: string | null
+  /** Text after the highlighted words of the headline (often just "."). */
+  heroSuffix: string
+  heroSuffixKa: string
+  /** The coach's photo (coach section, and the first screen when it has no photo of its own). */
+  coachImage: string | null
+  /** A short quote from the coach, shown large in the coach section. */
+  aboutQuote: string
+  aboutQuoteKa: string
   /* Coach profile (About section and About page). Each text has a Georgian twin ending in Ka. */
   coachName: string
   coachNameKa: string
@@ -90,11 +98,23 @@ export function useSiteSettings() {
 }
 
 export async function updateSiteSettings(patch: Partial<SiteSettings>) {
-  const { heroImage, ...rest } = patch
+  // Images are uploaded on their own (updateSiteSettingsWithImage), never sent back as URLs
+  const { heroImage, coachImage, ...rest } = patch
   void heroImage
+  void coachImage
   const res = await apiFetch<SiteSettings>('/api/content/settings/', {
     method: 'PATCH',
     body: JSON.stringify(rest),
+  })
+  await mutate('/api/content/settings/')
+  return res
+}
+
+/** Removes an uploaded photo so the placeholder shows again. */
+export async function clearSiteImage(field: 'heroImage' | 'coachImage') {
+  const res = await apiFetch<SiteSettings>('/api/content/settings/', {
+    method: 'PATCH',
+    body: JSON.stringify({ clearImage: field }),
   })
   await mutate('/api/content/settings/')
   return res
