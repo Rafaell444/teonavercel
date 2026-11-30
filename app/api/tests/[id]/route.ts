@@ -1,6 +1,6 @@
 import { requireAdmin, requireUser } from '@/lib/server/auth'
 import { COLLECTIONS, compact, getOr404, now } from '@/lib/server/data'
-import { assertId, handle, json, noContent, notFound, parseBody, type Params } from '@/lib/server/http'
+import { assertId, handle, json, noContent, notFound, parseBody, parsePatch, type Params } from '@/lib/server/http'
 
 import { normalizeQuestions, testSchema } from '../route'
 
@@ -16,7 +16,7 @@ export const GET = handle<Ctx>(async (req, { params }) => {
 async function update(req: Request, id: string, partial: boolean) {
   await requireAdmin(req)
   const { ref } = await getOr404(COLLECTIONS.tests, id)
-  const body = await parseBody(req, partial ? testSchema.partial() : testSchema)
+  const body = partial ? await parsePatch(req, testSchema.partial()) : await parseBody(req, testSchema)
   const patch: Record<string, unknown> = compact({ ...body, updated_at: now() })
   if (body.questions) patch.questions = normalizeQuestions(body.questions)
   await ref.update(patch)

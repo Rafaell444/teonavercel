@@ -1,6 +1,6 @@
 import { requireAdmin } from '@/lib/server/auth'
 import { COLLECTIONS, compact, getOr404 } from '@/lib/server/data'
-import { assertId, handle, json, noContent, parseBody, type Params } from '@/lib/server/http'
+import { assertId, handle, json, noContent, parsePatch, type Params } from '@/lib/server/http'
 import type { VoucherDoc } from '@/lib/server/services/bookings'
 
 import { present, voucherSchema } from '../route'
@@ -12,7 +12,7 @@ export const PATCH = handle<Ctx>(async (req, { params }) => {
   await requireAdmin(req)
   const id = assertId((await params).id)
   const { ref } = await getOr404(COLLECTIONS.vouchers, id)
-  const { code: _code, ...body } = await parseBody(req, voucherSchema.partial())
+  const { code: _code, ...body } = await parsePatch(req, voucherSchema.partial())
   const patch = compact({
     ...body,
     valid_from: body.valid_from?.toISOString(),

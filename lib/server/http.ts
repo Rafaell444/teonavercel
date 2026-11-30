@@ -98,6 +98,20 @@ export async function parseBody<T>(req: Request, schema: ZodType<T>): Promise<T>
   return schema.parse(await readBody(req))
 }
 
+/**
+ * For partial updates (PATCH): validates like parseBody, then keeps only the
+ * fields the client actually sent. Zod fills in a field's default even on a
+ * `.partial()` schema, which would silently reset every field left out of the
+ * request (an order back to 0, a translation back to empty).
+ */
+export async function parsePatch<T extends object>(req: Request, schema: ZodType<T>): Promise<Partial<T>> {
+  const raw = await readBody(req)
+  const parsed = schema.parse(raw) as Record<string, unknown>
+  const out: Record<string, unknown> = {}
+  for (const key of Object.keys(parsed)) if (key in raw) out[key] = parsed[key]
+  return out as Partial<T>
+}
+
 export const query = (req: Request) => new URL(req.url).searchParams
 
 /** Document ids must be plain path-safe strings. */

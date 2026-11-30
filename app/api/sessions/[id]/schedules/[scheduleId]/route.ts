@@ -1,7 +1,7 @@
 import { requireAdmin } from '@/lib/server/auth'
 import { compact, toApi } from '@/lib/server/data'
 import { db } from '@/lib/server/firebase'
-import { assertId, handle, json, noContent, notFound, parseBody, type Params } from '@/lib/server/http'
+import { assertId, handle, json, noContent, notFound, parsePatch, type Params } from '@/lib/server/http'
 import { scheduleSchema, schedulesCol } from '@/lib/server/services/sessions'
 
 type Ctx = Params<{ id: string; scheduleId: string }>
@@ -17,7 +17,7 @@ async function ownedRef(params: Ctx['params']) {
 export const PATCH = handle<Ctx>(async (req, { params }) => {
   await requireAdmin(req)
   const ref = await ownedRef(params)
-  const patch = compact(await parseBody(req, scheduleSchema.partial()))
+  const patch = compact(await parsePatch(req, scheduleSchema.partial()))
   if (Object.keys(patch).length) await ref.update(patch)
   return json(toApi(await ref.get()))
 })

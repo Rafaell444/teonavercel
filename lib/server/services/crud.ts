@@ -3,7 +3,7 @@ import type { ZodType } from 'zod'
 import { requireAdmin } from '../auth'
 import { compact, getOr404, listApi, newId, now } from '../data'
 import { db } from '../firebase'
-import { created, handle, json, noContent, parseBody, type Params } from '../http'
+import { created, handle, json, noContent, parseBody, parsePatch, type Params } from '../http'
 
 /**
  * Builds the standard admin-managed collection endpoints
@@ -47,7 +47,7 @@ export function simpleCollection<TCreate extends Record<string, unknown>>(option
     await requireAdmin(req)
     const { id } = await params
     const { ref } = await getOr404(options.collection, id)
-    const body = compact(await parseBody(req, options.patch))
+    const body = compact(await parsePatch(req, options.patch))
     if (Object.keys(body).length) await ref.update(body)
     changed()
     const { data } = await getOr404(options.collection, id)
