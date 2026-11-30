@@ -31,8 +31,8 @@ const translations: Record<string, Record<Locale, string>> = {
 
   // Pillars
   'pillars.eyebrow': { ka: 'პრაქტიკა', en: 'The Practice' },
-  'pillars.title': { ka: 'აითვისე ცხოვრების ყველა სფერო', en: 'Master every area of your life' },
-  'pillars.subtitle': { ka: 'ოთხი დისციპლინა, ერთი ინტეგრირებული გზა. აირჩიე საიდან დაიწყო — ჩვენ დანარჩენში დაგეხმარებით.', en: 'Four disciplines, one integrated path. Choose where you begin — we\'ll guide the rest.' },
+  'pillars.title': { ka: 'რაზე შეგვიძლია ვიმუშაოთ', en: 'What we can work on' },
+  'pillars.subtitle': { ka: 'აირჩიე, საიდან დაიწყებ — დანარჩენში ერთად გავერკვევით.', en: 'Choose where you begin. We will work out the rest together.' },
 
   // Testimonials
   'testimonials.eyebrow': { ka: 'შედეგები', en: 'Results' },

@@ -19,6 +19,7 @@ import { usePillars, useSiteSettings } from '@/lib/hooks/useContent'
 import { ConsultationButton, ConsultationCTA } from '@/components/consultation-modal'
 import { useT, useLocalized, useLocale, fmt } from '@/lib/i18n'
 import { useCoachProfile } from '@/lib/hooks/useProfile'
+import { cn } from '@/lib/utils'
 import { CoachPhoto, CoachQuote, StatCards } from '@/components/coach-profile'
 
 const fadeUp = {
@@ -237,7 +238,8 @@ function Pillars({ onPillarClick }: { onPillarClick: (id: string) => void }) {
             {t('pillars.subtitle')}
           </p>
         </Reveal>
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Columns follow the number of services, so two or three cards still fill the row */}
+        <div className={cn('mt-14 grid gap-6 sm:grid-cols-2', pillars.length <= 2 ? 'mx-auto max-w-4xl' : pillars.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4')}>
           {pillars.map((pillar, i) => (
             <Reveal key={pillar.title} delay={i * 0.08}>
               <UICard
