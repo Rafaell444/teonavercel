@@ -48,6 +48,8 @@ export function Navbar({
   const { user: currentUser } = useMe()
   const t = useT()
   const brand = useBrand()
+  // A long brand name leaves no room on a phone for Log in beside the language switch and menu
+  const longBrand = brand.length > 7
   const [sessionsOpen, setSessionsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -85,7 +87,7 @@ export function Navbar({
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-full border border-border bg-card/85 py-2 pl-4 pr-2 sm:gap-4 sm:pl-5 shadow-lg shadow-foreground/5 backdrop-blur-md">
         <button
           onClick={() => go('home')}
-          className="font-heading text-xl font-bold tracking-tight transition-all duration-200 hover:opacity-80 hover:scale-[1.02]"
+          className={cn('min-w-0 truncate font-heading font-bold tracking-tight transition-all duration-200 hover:opacity-80 hover:scale-[1.02]', longBrand ? 'text-lg sm:text-xl' : 'text-xl')}
         >
           {brand}<span className="text-primary">.</span>
         </button>
@@ -187,9 +189,9 @@ export function Navbar({
                 variant="outline"
                 size="sm"
                 onClick={() => onAuth('login')}
-                // Very narrow phones: the bar only has room for logo, language and menu;
-                // Log in / Sign up are both in the mobile menu panel.
-                className="hidden min-[360px]:inline-flex"
+                // Very narrow phones (or a long brand name): the bar only has room for logo,
+                // language and menu; Log in / Sign up are both in the mobile menu panel.
+                className={longBrand ? 'hidden sm:inline-flex' : 'hidden min-[360px]:inline-flex'}
               >
                 {t('nav.login')}
               </UIButton>
