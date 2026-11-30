@@ -25,8 +25,8 @@ const translations: Record<string, Record<Locale, string>> = {
   'hero.consultation': { ka: 'უფასო კონსულტაცია', en: 'Free Consultation' },
 
   // Nav dropdown descriptions
-  'nav.groups.desc': { ka: 'ჯგუფური კოუჩინგ სესიები', en: 'Round-table breakthrough circles' },
-  'nav.individual.desc': { ka: 'პირადი 1:1 კოუჩინგი და თერაპია', en: 'Private 1:1 coaching & therapy' },
+  'nav.groups.desc': { ka: 'ჯგუფური ქოუჩინგ სესიები', en: 'Round-table breakthrough circles' },
+  'nav.individual.desc': { ka: 'პირადი 1:1 ქოუჩინგი და თერაპია', en: 'Private 1:1 coaching & therapy' },
   'nav.packages.desc': { ka: 'სრული ტრანსფორმაციის პაკეტები', en: 'Complete transformation bundles' },
 
   // Pillars
@@ -40,17 +40,17 @@ const translations: Record<string, Record<Locale, string>> = {
 
   // About section (home page and About page). The coach's own text is edited in
   // Admin → Content → About & Profile; these are only labels and fallbacks for empty fields.
-  'about.eyebrow': { ka: 'გაიცანით თქვენი კოუჩი', en: 'Meet your coach' },
-  'about.title': { ka: 'კოუჩინგი, რომელიც ცვლილებას მდგრადს ხდის.', en: 'Coaching that makes change last.' },
-  'about.p1': { ka: 'აქ კოუჩის მოკლე ბიოგრაფია გამოჩნდება: გამოცდილება, მიდგომა და ის, ვისაც ეხმარება.', en: 'This is where the coach\'s short biography appears: their experience, their approach and who they help.' },
-  'about.stat.hours': { ka: 'კოუჩინგის საათი', en: 'Coaching hours' },
+  'about.eyebrow': { ka: 'გაიცანით თქვენი ქოუჩი', en: 'Meet your coach' },
+  'about.title': { ka: 'ქოუჩინგი, რომელიც ცვლილებას მდგრადს ხდის.', en: 'Coaching that makes change last.' },
+  'about.p1': { ka: 'აქ ქოუჩის მოკლე ბიოგრაფია გამოჩნდება: გამოცდილება, მიდგომა და ის, ვისაც ეხმარება.', en: 'This is where the coach\'s short biography appears: their experience, their approach and who they help.' },
+  'about.stat.hours': { ka: 'ქოუჩინგის საათი', en: 'Coaching hours' },
   'about.stat.years': { ka: 'წლიანი გამოცდილება', en: 'Years of experience' },
   'about.stat.clients': { ka: 'კლიენტი', en: 'Clients' },
   'about.cta': { ka: 'დაჯავშნე სესია', en: 'Book a session' },
 
   // About page
   'aboutPage.eyebrow': { ka: 'შესახებ', en: 'About' },
-  'aboutPage.title': { ka: 'კოუჩინგი ძლიერი, მოტივირებული ლიდერებისთვის.', en: 'Coaching for strong, motivated leaders.' },
+  'aboutPage.title': { ka: 'ქოუჩინგი ძლიერი, მოტივირებული ლიდერებისთვის.', en: 'Coaching for strong, motivated leaders.' },
   'aboutPage.focus.eyebrow': { ka: 'ფოკუსი', en: 'Focus' },
   'aboutPage.focus.title': { ka: 'ძირითადი მიმართულებები', en: 'Key areas of focus' },
   'aboutPage.cred.eyebrow': { ka: 'კვალიფიკაცია', en: 'Credentials' },
@@ -61,7 +61,7 @@ const translations: Record<string, Record<Locale, string>> = {
   // Contact
   'contact.eyebrow': { ka: 'დაგვიკავშირდი', en: 'Get in touch' },
   'contact.title': { ka: 'დავიწყოთ საუბარი.', en: 'Let\'s start the conversation.' },
-  'contact.subtitle': { ka: 'გაქვს შეკითხვა კოუჩინგზე, თერაპიაზე ან რომელი გზაა შენთვის? მოგვწერე — ჩვეულებრივ ერთ სამუშაო დღეში ვპასუხობთ.', en: 'Questions about coaching, therapy, or which path is right for you? Reach out — we usually reply within one business day.' },
+  'contact.subtitle': { ka: 'გაქვს შეკითხვა ქოუჩინგზე, თერაპიაზე ან რომელი გზაა შენთვის? მოგვწერე — ჩვეულებრივ ერთ სამუშაო დღეში ვპასუხობთ.', en: 'Questions about coaching, therapy, or which path is right for you? Reach out — we usually reply within one business day.' },
   'contact.name': { ka: 'სახელი', en: 'Name' },
   'contact.email': { ka: 'ელფოსტა', en: 'Email' },
   'contact.subject': { ka: 'თემა', en: 'Subject' },
@@ -103,7 +103,7 @@ const translations: Record<string, Record<Locale, string>> = {
   // Group sessions
   'groups.eyebrow': { ka: 'ჯგუფური სესიები', en: 'Group Sessions' },
   'groups.no_sessions': { ka: 'ჯგუფური სესიები ამჟამად არ არის', en: 'No group sessions available' },
-  'groups.no_sessions_sub': { ka: 'მალე შეამოწმეთ მომავალი ჯგუფური კოუჩინგ სესიები.', en: 'Check back soon for upcoming group coaching sessions.' },
+  'groups.no_sessions_sub': { ka: 'მალე შეამოწმეთ მომავალი ჯგუფური ქოუჩინგ სესიები.', en: 'Check back soon for upcoming group coaching sessions.' },
   'groups.confirm_seat': { ka: 'დაადასტურე ადგილი', en: 'Confirm your seat' },
   'groups.confirm_pay': { ka: 'დადასტურება და გადახდა', en: 'Confirm & Pay' },
   'groups.processing': { ka: 'მუშავდება...', en: 'Processing...' },
@@ -148,7 +148,7 @@ const translations: Record<string, Record<Locale, string>> = {
   'footer.company': { ka: 'კომპანია', en: 'Company' },
   'footer.sessions': { ka: 'სესიები', en: 'Sessions' },
   'footer.connect': { ka: 'კავშირი', en: 'Connect' },
-  'footer.copyright': { ka: '© 2026 კოუჩინგი. ყველა უფლება დაცულია.', en: '© 2026 Coaching. All rights reserved.' },
+  'footer.copyright': { ka: '© 2026 ქოუჩინგი. ყველა უფლება დაცულია.', en: '© 2026 Coaching. All rights reserved.' },
   'footer.privacy': { ka: 'კონფიდენციალურობა', en: 'Privacy' },
   'footer.terms': { ka: 'პირობები', en: 'Terms' },
   'footer.cookies': { ka: 'ქუქი-ფაილები', en: 'Cookies' },
@@ -203,7 +203,7 @@ const translations: Record<string, Record<Locale, string>> = {
   'nav.tier': { ka: 'დონე: {tier}', en: '{tier} tier' },
 
   // Home
-  'about.image_alt': { ka: 'კოუჩის პორტრეტი', en: 'Portrait of the coach' },
+  'about.image_alt': { ka: 'ქოუჩის პორტრეტი', en: 'Portrait of the coach' },
   'about.photo_placeholder': { ka: 'თქვენი ფოტო აქ', en: 'Your photo here' },
   'events.upcoming': { ka: 'მალე', en: 'Upcoming' },
   'events.heading': { ka: 'ცოცხალი სესიები და სემინარები', en: 'Live sessions & seminars' },
@@ -261,12 +261,12 @@ const translations: Record<string, Record<Locale, string>> = {
   // Request-and-confirm flow (payments switched off)
   'booking.request': { ka: 'მოთხოვნის გაგზავნა', en: 'Send booking request' },
   'booking.requesting': { ka: 'იგზავნება…', en: 'Sending…' },
-  'booking.request.note': { ka: 'ონლაინ გადახდა არ არის საჭირო. კოუჩი დაგიკავშირდება ჯავშნის დასადასტურებლად და გადახდის შესათანხმებლად.', en: 'No online payment is needed. The coach will contact you to confirm the booking and arrange payment.' },
+  'booking.request.note': { ka: 'ონლაინ გადახდა არ არის საჭირო. ქოუჩი დაგიკავშირდება ჯავშნის დასადასტურებლად და გადახდის შესათანხმებლად.', en: 'No online payment is needed. The coach will contact you to confirm the booking and arrange payment.' },
   'booking.done.request_title': { ka: 'მოთხოვნა გაგზავნილია!', en: 'Request sent!' },
-  'booking.done.request_body': { ka: 'შენი არჩეული დრო დაჯავშნილია. კოუჩი მალე დაგიკავშირდება ჯავშნის დასადასტურებლად და გადახდის დეტალების შესათანხმებლად.', en: 'Your chosen time is held for you. The coach will contact you shortly to confirm the booking and arrange payment.' },
+  'booking.done.request_body': { ka: 'შენი არჩეული დრო დაჯავშნილია. ქოუჩი მალე დაგიკავშირდება ჯავშნის დასადასტურებლად და გადახდის დეტალების შესათანხმებლად.', en: 'Your chosen time is held for you. The coach will contact you shortly to confirm the booking and arrange payment.' },
   'groups.reserve': { ka: 'ადგილის დაჯავშნა', en: 'Reserve seat' },
   'groups.requested_title': { ka: 'ადგილი შენახულია!', en: 'Seat reserved!' },
-  'groups.request_note': { ka: 'ადგილი შენთვისაა შენახული. კოუჩი დაადასტურებს ჯავშანს და შეგითანხმებს გადახდას.', en: 'The seat is held for you. The coach will confirm the booking and arrange payment with you.' },
+  'groups.request_note': { ka: 'ადგილი შენთვისაა შენახული. ქოუჩი დაადასტურებს ჯავშანს და შეგითანხმებს გადახდას.', en: 'The seat is held for you. The coach will confirm the booking and arrange payment with you.' },
   'groups.price': { ka: 'ფასი', en: 'Price' },
   'booking.next_month': { ka: 'შემდეგი თვე', en: 'Next month' },
 
@@ -386,18 +386,18 @@ const translations: Record<string, Record<Locale, string>> = {
   'dash.schedule.no_slots': { ka: 'ამ სესიისთვის თავისუფალი დრო ჯერ არ არის. სცადე მოგვიანებით.', en: 'No free times for this session yet. Please check back later.' },
   'dash.schedule.confirm_next': { ka: 'დაგეგმვა', en: 'Schedule' },
   'dash.schedule.scheduling': { ka: 'იგეგმება…', en: 'Scheduling…' },
-  'dash.schedule.pending_hint': { ka: 'შემდეგი სესიების დაგეგმვა შესაძლებელი იქნება, როცა კოუჩი ჯავშანს დაადასტურებს', en: 'You can schedule the next sessions once the coach confirms the booking' },
+  'dash.schedule.pending_hint': { ka: 'შემდეგი სესიების დაგეგმვა შესაძლებელი იქნება, როცა ქოუჩი ჯავშანს დაადასტურებს', en: 'You can schedule the next sessions once the coach confirms the booking' },
   'groups.seat_reserved': { ka: 'დაჯავშნილია', en: 'reserved' },
   'dash.vault.eyebrow': { ka: 'მხოლოდ წევრებისთვის', en: 'Members Only' },
   'dash.vault.title': { ka: 'პირადი საცავი', en: 'Private vault' },
   'dash.vault.assigned': { ka: 'შენთვის მინიჭებული', en: 'Assigned to you' },
-  'dash.vault.assigned_empty': { ka: 'შენს კოუჩს პირადი მასალა ჯერ არ აუტვირთავს. შენთვის მინიჭებული მასალები აქ გამოჩნდება.', en: "Your coach hasn't uploaded anything personal yet. Items assigned to you will appear here." },
+  'dash.vault.assigned_empty': { ka: 'შენს ქოუჩს პირადი მასალა ჯერ არ აუტვირთავს. შენთვის მინიჭებული მასალები აქ გამოჩნდება.', en: "Your coach hasn't uploaded anything personal yet. Items assigned to you will appear here." },
   'dash.vault.shared': { ka: 'საერთო ბიბლიოთეკა', en: 'Shared library' },
   'dash.vault.open': { ka: 'გახსნა', en: 'Open' },
   'dash.by': { ka: 'ავტორი: {name}', en: 'by {name}' },
   'dash.tests.eyebrow': { ka: 'მინიჭებული და ღია', en: 'Assigned & open' },
   'dash.tests.title': { ka: 'ჩემი ტესტები', en: 'My tests' },
-  'dash.tests.assigned': { ka: 'კოუჩის მიერ მინიჭებული', en: 'Assigned by your coach' },
+  'dash.tests.assigned': { ka: 'ქოუჩის მიერ მინიჭებული', en: 'Assigned by your coach' },
   'dash.tests.assigned_empty': { ka: 'ტესტები ჯერ არ მოგნიჭებია.', en: 'No tests have been assigned to you yet.' },
   'dash.tests.assigned_by': { ka: 'მოგანიჭა: {name}', en: 'Assigned by {name}' },
   'dash.tests.open': { ka: 'ღია ტესტები', en: 'Open assessments' },

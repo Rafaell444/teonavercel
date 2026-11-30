@@ -100,10 +100,10 @@ async function main() {
 
   console.log('Sessions and availability')
   const sessions = [
-    ['10000000-0000-0000-0000-000000000001', 'Executive Coaching', 'ექსეკუტივ კოუჩინგი', 480, 'Sharpen decision-making, presence and performance for high-stakes leadership.', 'გააუმჯობესე გადაწყვეტილებების მიღება, ყოფნა და შედეგიანობა მაღალი ფსონის ლიდერობისთვის.'],
+    ['10000000-0000-0000-0000-000000000001', 'Executive Coaching', 'ექსეკუტივ ქოუჩინგი', 480, 'Sharpen decision-making, presence and performance for high-stakes leadership.', 'გააუმჯობესე გადაწყვეტილებების მიღება, ყოფნა და შედეგიანობა მაღალი ფსონის ლიდერობისთვის.'],
     ['10000000-0000-0000-0000-000000000002', 'RTT Therapy', 'RTT თერაპია', 360, 'Rapid Transformational Therapy to rewire limiting beliefs at the source.', 'სწრაფი ტრანსფორმაციული თერაპია შემზღუდველი რწმენების სათავეშივე შესაცვლელად.'],
     ['10000000-0000-0000-0000-000000000003', 'NLP Mastery', 'NLP ოსტატობა', 420, 'Neuro-Linguistic Programming tools to shift patterns and communicate with power.', 'ნეირო-ლინგვისტური პროგრამირების ინსტრუმენტები შაბლონების შესაცვლელად და ძლიერი კომუნიკაციისთვის.'],
-    ['10000000-0000-0000-0000-000000000004', 'Generative Coaching', 'გენერაციული კოუჩინგი', 390, 'Create new futures from a place of wholeness, creativity and intention.', 'შექმენი ახალი მომავალი მთლიანობის, კრეატიულობისა და განზრახვის ადგილიდან.'],
+    ['10000000-0000-0000-0000-000000000004', 'Generative Coaching', 'გენერაციული ქოუჩინგი', 390, 'Create new futures from a place of wholeness, creativity and intention.', 'შექმენი ახალი მომავალი მთლიანობის, კრეატიულობისა და განზრახვის ადგილიდან.'],
   ] as const
   for (const [id, title, titleKa, price, description, descriptionKa] of sessions) {
     const made = await ensureDocFilling(COLLECTIONS.sessions, id, {
@@ -130,7 +130,7 @@ async function main() {
   const groupMade = await ensureDocFilling(COLLECTIONS.sessions, groupId, {
     title: 'The Breakthrough Circle', title_ka: 'გარღვევის წრე',
     description: 'Group coaching session for shared growth and accountability.',
-    description_ka: 'ჯგუფური კოუჩინგ სესია საერთო ზრდისა და პასუხისმგებლობისთვის.',
+    description_ka: 'ჯგუფური ქოუჩინგ სესია საერთო ზრდისა და პასუხისმგებლობისთვის.',
     price: 150, session_type: 'group', format: 'online', language: 'both', location: '', location_maps_url: '', max_seats: 12, is_active: true,
   })
   if (groupMade) {
@@ -157,7 +157,7 @@ async function main() {
   await ensureDoc(COLLECTIONS.packages, '20000000-0000-0000-0000-000000000001', {
     title: 'Full Transformation', title_ka: 'სრული ტრანსფორმაცია',
     description: 'Six months of executive and generative coaching, booked session by session from the live availability.',
-    description_ka: 'ექვსი თვე ექსეკუტივ და გენერაციული კოუჩინგი, სესიების დაჯავშნა ცოცხალი განრიგიდან.',
+    description_ka: 'ექვსი თვე ექსეკუტივ და გენერაციული ქოუჩინგი, სესიების დაჯავშნა ცოცხალი განრიგიდან.',
     price: 2400, duration_months: 6, is_active: true,
     session_ids: ['10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000004'],
   })
@@ -196,10 +196,10 @@ async function main() {
 
   console.log('Content')
   const pillars = [
-    ['40000000-0000-0000-0000-000000000001', 'Executive Coaching', 'ექსეკუტივ კოუჩინგი', 'Sharpen decision-making, presence, and performance for high-stakes leadership.', 'გააუმჯობესე გადაწყვეტილებების მიღება, ყოფნა და შედეგიანობა მაღალი ფსონის ლიდერობისთვის.', ['Leadership identity', 'Strategic clarity', 'Peak performance'], ['ლიდერის იდენტობა', 'სტრატეგიული სიცხადე', 'პიკური შედეგიანობა']],
+    ['40000000-0000-0000-0000-000000000001', 'Executive Coaching', 'ექსეკუტივ ქოუჩინგი', 'Sharpen decision-making, presence, and performance for high-stakes leadership.', 'გააუმჯობესე გადაწყვეტილებების მიღება, ყოფნა და შედეგიანობა მაღალი ფსონის ლიდერობისთვის.', ['Leadership identity', 'Strategic clarity', 'Peak performance'], ['ლიდერის იდენტობა', 'სტრატეგიული სიცხადე', 'პიკური შედეგიანობა']],
     ['40000000-0000-0000-0000-000000000002', 'RTT Therapy', 'RTT თერაპია', 'Rapid Transformational Therapy to rewire limiting beliefs at the source.', 'სწრაფი ტრანსფორმაციული თერაპია შემზღუდველი რწმენების სათავეშივე შესაცვლელად.', ['Subconscious work', 'Belief rewiring', 'Lasting change'], ['ქვეცნობიერთან მუშაობა', 'რწმენების გადაწყობა', 'მყარი ცვლილება']],
     ['40000000-0000-0000-0000-000000000003', 'NLP Mastery', 'NLP ოსტატობა', 'Neuro-Linguistic Programming tools to shift patterns and communicate with power.', 'ნეირო-ლინგვისტური პროგრამირების ინსტრუმენტები შაბლონების შესაცვლელად და ძლიერი კომუნიკაციისთვის.', ['Language patterns', 'State control', 'Reframing'], ['ენობრივი შაბლონები', 'მდგომარეობის მართვა', 'რეფრეიმინგი']],
-    ['40000000-0000-0000-0000-000000000004', 'Generative Coaching', 'გენერაციული კოუჩინგი', 'Create new futures from a place of wholeness, creativity, and intention.', 'შექმენი ახალი მომავალი მთლიანობის, კრეატიულობისა და განზრახვის ადგილიდან.', ['Vision building', 'Creative flow', 'Embodied growth'], ['ხედვის შექმნა', 'კრეატიული ნაკადი', 'განსხეულებული ზრდა']],
+    ['40000000-0000-0000-0000-000000000004', 'Generative Coaching', 'გენერაციული ქოუჩინგი', 'Create new futures from a place of wholeness, creativity, and intention.', 'შექმენი ახალი მომავალი მთლიანობის, კრეატიულობისა და განზრახვის ადგილიდან.', ['Vision building', 'Creative flow', 'Embodied growth'], ['ხედვის შექმნა', 'კრეატიული ნაკადი', 'განსხეულებული ზრდა']],
   ] as const
   for (const [i, [id, title, titleKa, blurb, blurbKa, points, pointsKa]] of pillars.entries()) {
     await ensureDocFilling(COLLECTIONS.pillars, id, {

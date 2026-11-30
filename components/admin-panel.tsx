@@ -2189,7 +2189,7 @@ function ContentTab() {
           <p className="mb-4 text-sm text-muted-foreground">Up to three figures in the About section (home page and About page). Leave a number empty to hide it.</p>
           <div className="grid gap-6 sm:grid-cols-3">
             {[
-              { key: 'statHours' as const, label: 'statHoursLabel' as const, title: 'Figure 1', ph: '200+', lph: 'Coaching hours', lphKa: 'კოუჩინგის საათი' },
+              { key: 'statHours' as const, label: 'statHoursLabel' as const, title: 'Figure 1', ph: '200+', lph: 'Coaching hours', lphKa: 'ქოუჩინგის საათი' },
               { key: 'statLives' as const, label: 'statLivesLabel' as const, title: 'Figure 2', ph: '10+', lph: 'Years of experience', lphKa: 'წლიანი გამოცდილება' },
               { key: 'statReturn' as const, label: 'statReturnLabel' as const, title: 'Figure 3', ph: '150+', lph: 'Clients', lphKa: 'კლიენტი' },
             ].map((s) => (
