@@ -23,6 +23,9 @@ export function CoachPhoto({
   className?: string
 }) {
   const t = useT()
+  // Georgian has no capitals in normal writing; upper-casing it gives a rarely used display form
+  const first = name.trim()[0] ?? ''
+  const initial = /[a-z]/i.test(first) ? first.toUpperCase() : first
   const frame = cn('relative aspect-[4/5] w-full overflow-hidden rounded-3xl', className)
   if (src) {
     return (
@@ -38,7 +41,7 @@ export function CoachPhoto({
       className={cn(frame, 'flex flex-col items-center justify-center gap-3 border-2 border-dashed border-primary/45 bg-primary/10')}
     >
       <span className="font-heading text-7xl font-bold leading-none text-primary sm:text-8xl" aria-hidden>
-        {(name.trim()[0] ?? '').toUpperCase()}
+        {initial}
       </span>
       <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-ink">{t('about.photo_placeholder')}</span>
     </div>
