@@ -128,12 +128,14 @@ async function main() {
       language: 'both', location: '', location_maps_url: '', max_seats: 12, is_active: true,
     })
     if (!made) continue
-    // Weekday availability: two months on the main site, five weeks on a personal site (fewer writes)
+    // Weekday availability: two months on the main site. A personal site gets three weeks and
+    // three times a day, which keeps many sites within Firestore's free daily write limit.
     const batch = db().batch()
-    for (let offset = 3; offset < (SITE ? 38 : 60); offset += 1) {
+    const starts = SITE ? ['10:00:00', '13:00:00', '16:00:00'] : ['09:00:00', '10:30:00', '13:00:00', '15:30:00']
+    for (let offset = 3; offset < (SITE ? 24 : 60); offset += 1) {
       const date = plusDays(offset)
       if (isWeekend(date)) continue
-      for (const start of ['09:00:00', '10:30:00', '13:00:00', '15:30:00']) {
+      for (const start of starts) {
         const end = `${String(Number(start.slice(0, 2)) + 1).padStart(2, '0')}${start.slice(2)}`
         batch.set(siteCol(COLLECTIONS.sessions).doc(id).collection('slots').doc(`${date}_${start.replace(/:/g, '')}`), {
           session: id, date, start_time: start, end_time: end, is_blocked: false, is_booked: false, booked_by: null, booked_by_name: null,
