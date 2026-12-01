@@ -2,12 +2,12 @@ import { z } from 'zod'
 
 import { getProfile, requireAdmin, requireUser } from '@/lib/server/auth'
 import { COLLECTIONS, byString, getOr404, listApi, newId, now } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { badRequest, created, handle, json, parseBody } from '@/lib/server/http'
 import { uploadFile } from '@/lib/server/storage'
 import { fileField, required, text, uuidLike } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
-const col = () => db().collection(COLLECTIONS.vault)
+const col = () => siteCol(COLLECTIONS.vault)
 
 /** Members see shared items plus the ones assigned to them; admins see all. */
 export const GET = handle(async (req) => {

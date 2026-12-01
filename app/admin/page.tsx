@@ -6,10 +6,14 @@ import { AdminPanel } from '@/components/admin-panel'
 import { useLogin, useLogout, useMe } from '@/lib/hooks/useAuth'
 import { bootstrapAccessToken } from '@/lib/api'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { siteFromPath, sitePath } from '@/lib/site'
 import { SWRConfig } from 'swr'
 import { useBrand } from '@/lib/hooks/useProfile'
 
 function AdminShell() {
+  // On a personal site the panel lives at /d/<slug>/admin and leads back to /d/<slug>
+  const homeHref = sitePath(siteFromPath(usePathname())) || '/'
   const brand = useBrand()
   const loginFn = useLogin()
   const logoutFn = useLogout()
@@ -87,7 +91,7 @@ function AdminShell() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
       {/* Back to site */}
       <Link
-        href="/"
+        href={homeHref}
         className="group absolute left-5 top-5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />

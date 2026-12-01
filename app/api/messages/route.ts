@@ -2,12 +2,12 @@ import { z } from 'zod'
 
 import { requireAdmin } from '@/lib/server/auth'
 import { COLLECTIONS, byString, getOr404, listApi, newId, now } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { created, handle, json, parseBody, query } from '@/lib/server/http'
 import { notifyAdminNewMessage } from '@/lib/server/notifications'
 import { email, required } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
-const col = () => db().collection(COLLECTIONS.messages)
+const col = () => siteCol(COLLECTIONS.messages)
 
 /** Admin: inbox, optionally filtered with ?read=true|false. */
 export const GET = handle(async (req) => {

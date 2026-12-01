@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
 import { COLLECTIONS, toApi } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { badRequest, handle, json, notFound, parseBody } from '@/lib/server/http'
 import { computeDiscount, voucherIsValid, type VoucherDoc } from '@/lib/server/services/bookings'
 import { money } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
 const schema = z.object({
   code: z.string().trim().min(1).max(50),
@@ -17,7 +17,7 @@ const schema = z.object({
 export const POST = handle(async (req) => {
   const body = await parseBody(req, schema)
   const code = body.code.toUpperCase()
-  const voucher = toApi<Omit<VoucherDoc, 'id'>>(await db().collection(COLLECTIONS.vouchers).doc(code).get()) as VoucherDoc | null
+  const voucher = toApi<Omit<VoucherDoc, 'id'>>(await siteCol(COLLECTIONS.vouchers).doc(code).get()) as VoucherDoc | null
   if (!voucher) throw notFound('Invalid voucher code.')
   if (!voucherIsValid(voucher)) throw badRequest('This voucher has expired or reached its usage limit.')
   if (body.session_id && voucher.applicable_sessions?.length && !voucher.applicable_sessions.includes(body.session_id)) {

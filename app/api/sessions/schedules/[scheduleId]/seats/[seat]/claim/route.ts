@@ -6,6 +6,7 @@ import { notifyBookingCreated } from '@/lib/server/notifications'
 import { paymentsShown } from '@/lib/server/public-content'
 import { bookingForNotify, buildBooking, presentBooking, type SessionDoc } from '@/lib/server/services/bookings'
 import { schedulesCol, seatsCol, type ScheduleDoc } from '@/lib/server/services/sessions'
+import { siteCol } from '@/lib/server/site'
 
 type Ctx = Params<{ scheduleId: string; seat: string }>
 
@@ -36,7 +37,7 @@ export const POST = handle<Ctx>(async (req, { params }) => {
     if (seatSnap.get('user')) throw conflict('Seat already taken.')
     if (!mine.empty) throw conflict('You already have a seat for this session.')
 
-    const session = toApi<Omit<SessionDoc, 'id'>>(await tx.get(firestore.collection(COLLECTIONS.sessions).doc(schedule.session))) as SessionDoc | null
+    const session = toApi<Omit<SessionDoc, 'id'>>(await tx.get(siteCol(COLLECTIONS.sessions).doc(schedule.session))) as SessionDoc | null
     if (!session || !session.is_active) throw badRequest('This session is not available.')
 
     const time = String(schedule.start_time).slice(0, 5)

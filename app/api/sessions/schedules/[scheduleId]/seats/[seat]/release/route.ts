@@ -3,6 +3,7 @@ import { COLLECTIONS, displayDate, toApi } from '@/lib/server/data'
 import { db } from '@/lib/server/firebase'
 import { assertId, forbidden, handle, json, notFound, type Params } from '@/lib/server/http'
 import { schedulesCol, seatsCol, type ScheduleDoc } from '@/lib/server/services/sessions'
+import { siteCol } from '@/lib/server/site'
 
 type Ctx = Params<{ scheduleId: string; seat: string }>
 
@@ -22,8 +23,7 @@ export const POST = handle<Ctx>(async (req, { params }) => {
 
     const time = String(schedule.start_time).slice(0, 5)
     const bookings = await tx.get(
-      firestore
-        .collection(COLLECTIONS.bookings)
+      siteCol(COLLECTIONS.bookings)
         .where('user', '==', user.id)
         .where('session', '==', schedule.session)
         .where('date', '==', displayDate(schedule.date))

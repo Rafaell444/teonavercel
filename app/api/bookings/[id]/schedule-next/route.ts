@@ -8,6 +8,7 @@ import { notifySessionScheduled } from '@/lib/server/notifications'
 import { bookingForNotify, type BookingDoc, type BookingSessionDoc } from '@/lib/server/services/bookings'
 import { slotsCol } from '@/lib/server/services/sessions'
 import { clockTime, isoDate, uuidLike } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
 const schema = z.object({
   time_slot_id: uuidLike.optional().nullable(),
@@ -22,7 +23,7 @@ export const POST = handle<Params<{ id: string }>>(async (req, { params }) => {
   const id = assertId((await params).id)
   const body = await parseBody(req, schema)
   const firestore = db()
-  const bookingRef = firestore.collection(COLLECTIONS.bookings).doc(id)
+  const bookingRef = siteCol(COLLECTIONS.bookings).doc(id)
 
   const { booking, session } = await firestore.runTransaction(async (tx) => {
     const booking = toApi<Omit<BookingDoc, 'id'>>(await tx.get(bookingRef)) as BookingDoc | null
@@ -63,7 +64,7 @@ export const POST = handle<Params<{ id: string }>>(async (req, { params }) => {
     return { booking, session }
   })
 
-  const sessionDoc = (await firestore.collection(COLLECTIONS.sessions).doc(booking.session).get()).data()
+  const sessionDoc = (await siteCol(COLLECTIONS.sessions).doc(booking.session).get()).data()
   await notifySessionScheduled(bookingForNotify(booking), session, sessionDoc ? { name: sessionDoc.location, maps: sessionDoc.location_maps_url } : undefined)
   return created(plain(session))
 })

@@ -2,9 +2,9 @@ import { z } from 'zod'
 
 import { getCurrentUser, requireAdmin } from '@/lib/server/auth'
 import { COLLECTIONS, byString, getOr404, listApi, newId, now } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { created, handle, json, parseBody } from '@/lib/server/http'
 import { jsonObject, required, text } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
 export const questionSchema = z.object({
   id: z.string().optional(),
@@ -33,7 +33,7 @@ export function normalizeQuestions(questions: z.infer<typeof questionSchema>[]) 
   }))
 }
 
-const col = () => db().collection(COLLECTIONS.tests)
+const col = () => siteCol(COLLECTIONS.tests)
 
 /** Everyone sees published tests; admins see drafts too. */
 export const GET = handle(async (req) => {

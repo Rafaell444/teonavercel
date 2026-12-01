@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import { COLLECTIONS, now } from './data'
 import { db } from './firebase'
 import { badRequest } from './http'
+import { siteCol } from './site'
 
 /**
  * File uploads live in Firestore, so the site needs no Firebase Storage
@@ -54,7 +55,7 @@ const EXTENSION_BY_TYPE: Record<string, string> = {
 /** Formats sharp can re-encode; SVG and GIF (animation) are kept as they are */
 const COMPRESSIBLE_IMAGES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/avif', 'image/heic'])
 
-export const filesCol = () => db().collection(COLLECTIONS.files)
+export const filesCol = () => siteCol(COLLECTIONS.files)
 
 export async function uploadFile(file: File, folder: UploadFolder, { imagesOnly = false } = {}): Promise<string> {
   if (file.size === 0) throw badRequest('The uploaded file is empty.')

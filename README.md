@@ -103,6 +103,21 @@ and Georgian side by side, with no code changes:
 
 A fresh project is seeded with a fictional demo coach (scripts/demo-profile.ts).
 
+## Personal sites (several independent copies on one deployment)
+
+The same deployment can show any number of independent copies of the website, each at its own
+link with its own content, sessions, bookings and admin panel:
+
+- `/` is the main site, `/d/<slug>` is a personal site and `/d/<slug>/admin` is its admin panel.
+- Create one with `pnpm seed --site <slug>` (lowercase letters, digits and hyphens; add a few
+  random characters so the link cannot be guessed, e.g. `nino-example-4f9a`).
+- A personal site is never offered to search engines.
+- Accounts and uploaded files are shared by all sites; everything else is separate. In Firestore a
+  personal site lives under `sites/<slug>/…`, while the main site uses the top-level collections.
+- To remove one, delete the `sites/<slug>` document and its subcollections in the Firebase console.
+
+How it works: lib/site.ts (shared rules) and lib/server/site.ts (which site a request is for).
+
 ## Environment variables
 
 | Variable | Required | Purpose |

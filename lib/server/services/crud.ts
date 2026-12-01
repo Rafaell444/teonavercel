@@ -2,8 +2,8 @@ import type { ZodType } from 'zod'
 
 import { requireAdmin } from '../auth'
 import { compact, getOr404, listApi, newId, now } from '../data'
-import { db } from '../firebase'
 import { created, handle, json, noContent, parseBody, parsePatch, type Params } from '../http'
+import { siteCol } from '../site'
 
 /**
  * Builds the standard admin-managed collection endpoints
@@ -23,7 +23,7 @@ export function simpleCollection<TCreate extends Record<string, unknown>>(option
   /** Called after every successful write, e.g. to empty that cache. */
   onChange?: () => void
 }) {
-  const col = () => db().collection(options.collection)
+  const col = () => siteCol(options.collection)
   const changed = () => options.onChange?.()
 
   const GET = handle(async () => {

@@ -1,6 +1,6 @@
 import { COLLECTIONS, newId, now } from './data'
-import { db } from './firebase'
 import { DEFAULT_BRAND } from '../profile'
+import { siteCol } from './site'
 
 /**
  * Notifications. Every message is written to the notificationLogs collection
@@ -15,7 +15,7 @@ const FROM_EMAIL = async () => process.env.EMAIL_FROM || `${await brandName()} <
 /** The brand name from the site settings (Admin → Content → Hero). */
 async function brandName(): Promise<string> {
   try {
-    const snap = await db().collection(COLLECTIONS.settings).doc('site').get()
+    const snap = await siteCol(COLLECTIONS.settings).doc('site').get()
     return (snap.get('brandName') as string | undefined) || DEFAULT_BRAND
   } catch {
     return DEFAULT_BRAND
@@ -27,7 +27,7 @@ type Kind = 'sms' | 'email' | 'calendar_invite'
 
 async function log(entry: { type: Kind; recipient: string; subject?: string; body: string; status: 'sent' | 'failed' | 'skipped'; booking_id?: string | null }) {
   try {
-    await db().collection(COLLECTIONS.notifications).doc(newId()).set({
+    await siteCol(COLLECTIONS.notifications).doc(newId()).set({
       notification_type: entry.type,
       recipient: entry.recipient,
       subject: entry.subject ?? '',

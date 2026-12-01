@@ -2,11 +2,11 @@ import { z } from 'zod'
 
 import { getCurrentUser, requireAdmin } from '@/lib/server/auth'
 import { COLLECTIONS, byDateTime, listApi, now, todayIso } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { badRequest, conflict, created, handle, json, parseBody } from '@/lib/server/http'
 import { clockTime, isoDate } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
-const col = () => db().collection(COLLECTIONS.consultationSlots)
+const col = () => siteCol(COLLECTIONS.consultationSlots)
 
 /** Public: free upcoming slots. Admins get every slot, including who booked it. */
 export const GET = handle(async (req) => {

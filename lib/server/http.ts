@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { ZodError, type ZodType } from 'zod'
 
+import { UnknownSiteError, runWithSite, siteFromRequest } from './site'
+
 /**
  * Helpers shared by every route handler. Error bodies keep the shape the
  * previous backend used ({ detail } or { field: ["message"] }) because the
@@ -36,8 +38,11 @@ export type Params<T extends Record<string, string>> = { params: Promise<T> }
 export function handle<Ctx = unknown>(fn: (req: Request, ctx: Ctx) => Promise<Response>) {
   return async (req: Request, ctx: Ctx): Promise<Response> => {
     try {
-      return await fn(req, ctx)
+      // Everything the handler reads or writes belongs to the site named by the request
+      const site = await siteFromRequest(req)
+      return await runWithSite(site, () => fn(req, ctx))
     } catch (err) {
+      if (err instanceof UnknownSiteError) return json({ detail: 'This site does not exist.' }, 404)
       if (err instanceof HttpError) return json(err.body, err.status)
       if (err instanceof ZodError) return json(zodToFieldErrors(err), 400)
       if (isAlreadyExists(err)) return json({ detail: 'This record already exists.' }, 409)

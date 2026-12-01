@@ -2,8 +2,9 @@ import { z } from 'zod'
 
 import { TIERS, getProfile, requireAdmin, updateProfile } from '@/lib/server/auth'
 import { COLLECTIONS } from '@/lib/server/data'
-import { auth, db } from '@/lib/server/firebase'
+import { auth } from '@/lib/server/firebase'
 import { assertId, badRequest, handle, json, noContent, notFound, parseBody, type Params } from '@/lib/server/http'
+import { siteCol } from '@/lib/server/site'
 
 type Ctx = Params<{ id: string }>
 
@@ -35,7 +36,7 @@ export const DELETE = handle<Ctx>(async (req, { params }) => {
   const admin = await requireAdmin(req)
   const id = assertId((await params).id)
   if (id === admin.id) throw badRequest('You cannot delete your own account.')
-  const ref = db().collection(COLLECTIONS.users).doc(id)
+  const ref = siteCol(COLLECTIONS.users).doc(id)
   if (!(await ref.get()).exists) throw notFound()
   await Promise.all([
     ref.delete(),

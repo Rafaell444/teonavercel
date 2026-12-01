@@ -5,6 +5,7 @@ import { COLLECTIONS, generateMeetLink, newId, now, plain } from '@/lib/server/d
 import { db } from '@/lib/server/firebase'
 import { badRequest, created, handle, parseBody } from '@/lib/server/http'
 import { uuidLike } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
 const schema = z.object({ slot_id: uuidLike })
 
@@ -13,8 +14,8 @@ export const POST = handle(async (req) => {
   const user = await requireUser(req)
   const { slot_id } = await parseBody(req, schema)
   const firestore = db()
-  const slotRef = firestore.collection(COLLECTIONS.consultationSlots).doc(slot_id)
-  const bookingRef = firestore.collection(COLLECTIONS.consultationBookings).doc(newId())
+  const slotRef = siteCol(COLLECTIONS.consultationSlots).doc(slot_id)
+  const bookingRef = siteCol(COLLECTIONS.consultationBookings).doc(newId())
 
   const booking = await firestore.runTransaction(async (tx) => {
     const slot = (await tx.get(slotRef)).data()

@@ -1,3 +1,5 @@
+import { SITE_HEADER, clientSite } from './site'
+
 const API_URL = ''
 
 let _accessToken: string | null = null
@@ -95,6 +97,10 @@ export async function apiFetch<T = unknown>(
     'Content-Type': 'application/json',
     ...(fetchOpts.headers as Record<string, string>),
   }
+
+  // On a personal site (/d/<slug>) every request names the site it is for
+  const site = clientSite()
+  if (site) headers[SITE_HEADER] = site
 
   const hadAuth = !skipAuth && !!_accessToken
   if (hadAuth) {

@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type { DocumentSnapshot, Query, Transaction } from 'firebase-admin/firestore'
 
-import { Timestamp, db } from './firebase'
+import { Timestamp } from './firebase'
 import { notFound } from './http'
+import { siteCol } from './site'
 
 /**
  * Firestore conventions used by every collection:
@@ -66,7 +67,7 @@ export async function listApi<T extends object = Plain>(q: Query): Promise<(T & 
 }
 
 export async function getOr404<T extends object = Plain>(collection: string, id: string, tx?: Transaction) {
-  const ref = db().collection(collection).doc(id)
+  const ref = siteCol(collection).doc(id)
   const snap = tx ? await tx.get(ref) : await ref.get()
   const data = toApi<T>(snap)
   if (!data) throw notFound()

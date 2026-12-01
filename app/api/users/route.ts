@@ -1,7 +1,7 @@
 import { requireAdmin, toProfile } from '@/lib/server/auth'
 import { COLLECTIONS } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { handle, json, query } from '@/lib/server/http'
+import { siteCol } from '@/lib/server/site'
 
 /** Admin: list members. Supports ?role= ?tier= ?search= like the old API. */
 export const GET = handle(async (req) => {
@@ -11,7 +11,7 @@ export const GET = handle(async (req) => {
   const tier = q.get('tier')
   const search = q.get('search')?.toLowerCase().trim()
 
-  const snap = await db().collection(COLLECTIONS.users).get()
+  const snap = await siteCol(COLLECTIONS.users).get()
   let users = snap.docs
     .map((d) => toProfile(d.id, d.data() as Parameters<typeof toProfile>[1]))
     .filter((u) => u.is_active)

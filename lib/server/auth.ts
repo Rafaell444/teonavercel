@@ -2,8 +2,9 @@ import { pbkdf2Sync, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 
 import { COLLECTIONS, now, plain } from './data'
-import { auth, db, webApiKey } from './firebase'
+import { auth, webApiKey } from './firebase'
 import { HttpError, forbidden, unauthorized } from './http'
+import { siteCol } from './site'
 
 /**
  * Authentication = Firebase Authentication (email/password), driven from the
@@ -79,7 +80,7 @@ export function tierForXp(xp: number): Tier {
   return 'Explorer'
 }
 
-const usersCol = () => db().collection(COLLECTIONS.users)
+const usersCol = () => siteCol(COLLECTIONS.users)
 
 export async function getProfile(uid: string): Promise<UserProfile | null> {
   const snap = await usersCol().doc(uid).get()

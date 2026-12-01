@@ -2,12 +2,12 @@ import { z } from 'zod'
 
 import { requireAdmin } from '@/lib/server/auth'
 import { COLLECTIONS, byString, listApi, now, toApi } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { badRequest, conflict, created, handle, json, parseBody } from '@/lib/server/http'
 import { voucherIsValid, type VoucherDoc } from '@/lib/server/services/bookings'
 import { money, stringList } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
-const col = () => db().collection(COLLECTIONS.vouchers)
+const col = () => siteCol(COLLECTIONS.vouchers)
 
 export const present = (v: VoucherDoc) => ({ ...v, is_valid: voucherIsValid(v) })
 

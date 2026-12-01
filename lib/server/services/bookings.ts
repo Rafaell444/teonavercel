@@ -4,6 +4,7 @@ import { COLLECTIONS, displayDate, generateMeetLink, newId, now, parseDateString
 import { Timestamp, db } from '../firebase'
 import { badRequest, conflict, notFound } from '../http'
 import { notifyBookingCreated, type BookingForNotify } from '../notifications'
+import { siteCol } from '../site'
 
 /** Days a block of sessions stays valid, by number of sessions (same as before). */
 const EXPIRATION_DAYS: Record<number, number> = { 3: 45, 4: 60, 5: 90, 6: 90, 7: 150 }
@@ -71,7 +72,7 @@ export function presentBooking(b: BookingDoc) {
 }
 
 export async function loadActiveSession(sessionId: string, tx?: Transaction): Promise<SessionDoc> {
-  const ref = db().collection(COLLECTIONS.sessions).doc(sessionId)
+  const ref = siteCol(COLLECTIONS.sessions).doc(sessionId)
   const snap = tx ? await tx.get(ref) : await ref.get()
   const data = toApi<Omit<SessionDoc, 'id'>>(snap)
   if (!data || !data.is_active) throw badRequest('This session is not available.')
@@ -108,7 +109,7 @@ export function computeDiscount(v: VoucherDoc, basePrice: number) {
 export async function applyVoucher(tx: Transaction, code: string | undefined, sessionId: string, basePrice: number) {
   const normalized = (code ?? '').trim().toUpperCase()
   if (!normalized) return null
-  const ref = db().collection(COLLECTIONS.vouchers).doc(normalized)
+  const ref = siteCol(COLLECTIONS.vouchers).doc(normalized)
   const voucher = toApi<Omit<VoucherDoc, 'id'>>(await tx.get(ref)) as VoucherDoc | null
   if (!voucher) throw badRequest('Invalid voucher code.')
   if (!voucherIsValid(voucher)) throw badRequest('This voucher has expired or reached its usage limit.')
@@ -199,7 +200,7 @@ export function buildBooking(input: CreateBookingInput): { ref: DocumentReferenc
     created_at: Timestamp.fromDate(purchasedAt),
     booking_sessions: sessions.map((s) => ({ ...s, created_at: Timestamp.fromDate(purchasedAt) })),
   }
-  return { ref: db().collection(COLLECTIONS.bookings).doc(id), doc, api }
+  return { ref: siteCol(COLLECTIONS.bookings).doc(id), doc, api }
 }
 
 export function bookingForNotify(b: BookingDoc): BookingForNotify {
@@ -246,7 +247,7 @@ export async function createIndividualBooking(args: {
     let slotTime: string | null = args.time?.slice(0, 5) ?? null
     let slotRef: DocumentReference | null = null
     if (args.timeSlotId) {
-      slotRef = firestore.collection(COLLECTIONS.sessions).doc(session.id).collection('slots').doc(args.timeSlotId)
+      slotRef = siteCol(COLLECTIONS.sessions).doc(session.id).collection('slots').doc(args.timeSlotId)
       const slot = (await tx.get(slotRef)).data()
       if (!slot) throw notFound('Time slot not found.')
       if (slot.is_blocked || slot.is_booked) throw conflict('That time has just been taken. Please choose another.')
@@ -287,7 +288,7 @@ export async function createIndividualBooking(args: {
 }
 
 export async function getBookingOr404(id: string): Promise<BookingDoc> {
-  const snap = await db().collection(COLLECTIONS.bookings).doc(id).get()
+  const snap = await siteCol(COLLECTIONS.bookings).doc(id).get()
   const data = toApi<Omit<BookingDoc, 'id'>>(snap)
   if (!data) throw notFound()
   return plain<BookingDoc>(data)

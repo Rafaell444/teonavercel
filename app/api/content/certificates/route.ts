@@ -2,13 +2,13 @@ import { z } from 'zod'
 
 import { requireAdmin } from '@/lib/server/auth'
 import { COLLECTIONS, getOr404, newId, now } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { created, handle, json, parseBody } from '@/lib/server/http'
 import { getCertificates, invalidate, TAGS } from '@/lib/server/public-content'
 import { uploadFile } from '@/lib/server/storage'
 import { fileField, intField, required } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
-const col = () => db().collection(COLLECTIONS.certificates)
+const col = () => siteCol(COLLECTIONS.certificates)
 
 /** Public: certificates in display order (cached; see lib/server/public-content). */
 export const GET = handle(async () => json(await getCertificates()))

@@ -3,8 +3,9 @@ import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache'
 import { paymentsEnabled } from '../config'
 import { DEFAULT_BRAND } from '../profile'
 import { COLLECTIONS, byNumber, byString, listApi } from './data'
-import { db } from './firebase'
 import { packagesCol, presentPackages, sessionsCol } from './services/sessions'
+import { sitePath } from '../site'
+import { currentSite, runWithSite, siteCol } from './site'
 
 /**
  * Public site content, cached on the server.
@@ -34,8 +35,28 @@ export type ContentTag = (typeof TAGS)[keyof typeof TAGS]
 
 const SAFETY_REVALIDATE_SECONDS = 3600
 
-function cached<T>(tag: ContentTag, read: () => Promise<T>) {
-  return unstable_cache(read, [tag], { tags: [tag], revalidate: SAFETY_REVALIDATE_SECONDS })
+/** Each personal site has its own cache entries; the main site keeps the plain tag. */
+const siteTag = (tag: ContentTag, site: string) => (site ? `${tag}@${site}` : tag)
+
+/**
+ * Wraps a read in Next's data cache, separately for each site. The cached
+ * function is created once per site and re-enters that site when it runs,
+ * because a background refresh may happen outside the request that asked.
+ */
+function cached<T>(tag: ContentTag, read: () => Promise<T>, alsoTags: ContentTag[] = []) {
+  const bySite = new Map<string, () => Promise<T>>()
+  return (): Promise<T> => {
+    const site = currentSite()
+    let fn = bySite.get(site)
+    if (!fn) {
+      fn = unstable_cache(() => runWithSite(site, read), [tag, site], {
+        tags: [tag, ...alsoTags].map((t) => siteTag(t, site)),
+        revalidate: SAFETY_REVALIDATE_SECONDS,
+      })
+      bySite.set(site, fn)
+    }
+    return fn()
+  }
 }
 
 /**
@@ -44,8 +65,9 @@ function cached<T>(tag: ContentTag, read: () => Promise<T>) {
  * pick up the data-cache tags, so it is refreshed by path.
  */
 export function invalidate(...tags: ContentTag[]) {
-  for (const tag of tags) revalidateTag(tag, { expire: 0 })
-  revalidatePath('/')
+  const site = currentSite()
+  for (const tag of tags) revalidateTag(siteTag(tag, site), { expire: 0 })
+  revalidatePath(sitePath(site) || '/')
 }
 
 /* ------------------------------------------------------------------ settings */
@@ -105,7 +127,7 @@ export const SETTINGS_DEFAULTS = {
   paymentsVisible: null as boolean | null,
 }
 
-export const settingsRef = () => db().collection(COLLECTIONS.settings).doc('site')
+export const settingsRef = () => siteCol(COLLECTIONS.settings).doc('site')
 
 /** Reads the settings straight from Firestore (no cache), for the admin write path. */
 export async function readSettings() {
@@ -124,22 +146,22 @@ export async function paymentsShown(): Promise<boolean> {
 /* -------------------------------------------------------------- collections */
 
 export const getPillars = cached(TAGS.pillars, async () => {
-  const items = await listApi(db().collection(COLLECTIONS.pillars))
+  const items = await listApi(siteCol(COLLECTIONS.pillars))
   return items.sort(byNumber('order'))
 })
 
 export const getTestimonials = cached(TAGS.testimonials, async () => {
-  const items = await listApi(db().collection(COLLECTIONS.testimonials))
+  const items = await listApi(siteCol(COLLECTIONS.testimonials))
   return items.sort(byNumber('order'))
 })
 
 export const getEvents = cached(TAGS.events, async () => {
-  const items = await listApi(db().collection(COLLECTIONS.events))
+  const items = await listApi(siteCol(COLLECTIONS.events))
   return items.sort(byString('created_at', 'desc'))
 })
 
 export const getCertificates = cached(TAGS.certificates, async () => {
-  const items = await listApi(db().collection(COLLECTIONS.certificates))
+  const items = await listApi(siteCol(COLLECTIONS.certificates))
   return items.sort(byNumber('order'))
 })
 
@@ -154,14 +176,14 @@ export function sessionsOfType<T extends Record<string, unknown>>(items: T[], ty
 }
 
 /** Active packages with the sessions they include (so it also depends on sessions). */
-export const getActivePackages = unstable_cache(
+export const getActivePackages = cached(
+  TAGS.packages,
   async () => {
     const items = await listApi(packagesCol().where('is_active', '==', true))
     items.sort(byString('created_at', 'desc'))
     return presentPackages(items)
   },
-  [TAGS.packages],
-  { tags: [TAGS.packages, TAGS.sessions], revalidate: SAFETY_REVALIDATE_SECONDS },
+  [TAGS.sessions],
 )
 
 /* ---------------------------------------------------------- first render */

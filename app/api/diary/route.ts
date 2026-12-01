@@ -2,12 +2,12 @@ import { z } from 'zod'
 
 import { requireUser } from '@/lib/server/auth'
 import { COLLECTIONS, byString, listApi, newId, now, toApi } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { created, handle, json, parseBody } from '@/lib/server/http'
 import { isoDate, required, text } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
 /** Diary entries live under the member's own document: users/{uid}/diary. Only that member can read them. */
-const col = (uid: string) => db().collection(COLLECTIONS.users).doc(uid).collection('diary')
+const col = (uid: string) => siteCol(COLLECTIONS.users).doc(uid).collection('diary')
 
 export const GET = handle(async (req) => {
   const user = await requireUser(req)

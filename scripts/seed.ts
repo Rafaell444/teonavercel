@@ -4,6 +4,9 @@
  * that empty Georgian translations on seeded content are filled in.
  *
  *   pnpm seed
+ *   pnpm seed --site nino-example-4f9a   (a personal site at /d/nino-example-4f9a, see lib/site.ts)
+ *
+ * With --site only the content is seeded: accounts are shared by every site.
  *
  * Reads FIREBASE_* from .env.local plus, for the admin account,
  * SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD. A demo member is created too
@@ -15,6 +18,12 @@ import { DEMO_SETTINGS } from './demo-profile'
 
 import { COLLECTIONS, newId } from '../lib/server/data'
 import { Timestamp, auth, db } from '../lib/server/firebase'
+import { SITES, runWithSite, siteCol } from '../lib/server/site'
+import { isSiteSlug } from '../lib/site'
+
+const siteArg = process.argv.indexOf('--site')
+/** The personal site to seed, or '' for the main site. */
+const SITE = siteArg === -1 ? '' : (process.argv[siteArg + 1] ?? '')
 
 const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? 'admin@example.com'
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? ''
@@ -41,7 +50,7 @@ async function ensureUser(email: string, password: string, profile: Record<strin
     console.log(`  created user: ${email}`)
   }
   await auth().setCustomUserClaims(uid, { role: profile.role })
-  const ref = db().collection(COLLECTIONS.users).doc(uid)
+  const ref = siteCol(COLLECTIONS.users).doc(uid)
   if (!(await ref.get()).exists) {
     await ref.set({ ...profile, email, joined: today.toISOString().slice(0, 10), is_active: true, created_at: Timestamp.now() })
   }
@@ -50,7 +59,7 @@ async function ensureUser(email: string, password: string, profile: Record<strin
 
 /** Creates the document, or returns false when it already exists. */
 async function ensureDoc(collection: string, id: string, data: Record<string, unknown>) {
-  const ref = db().collection(collection).doc(id)
+  const ref = siteCol(collection).doc(id)
   if ((await ref.get()).exists) return false
   await ref.set({ created_at: Timestamp.now(), ...data })
   return true
@@ -62,7 +71,7 @@ async function ensureDoc(collection: string, id: string, data: Record<string, un
  * edits made in the admin panel are kept).
  */
 async function ensureDocFilling(collection: string, id: string, data: Record<string, unknown>) {
-  const ref = db().collection(collection).doc(id)
+  const ref = siteCol(collection).doc(id)
   const snap = await ref.get()
   if (!snap.exists) {
     await ref.set({ created_at: Timestamp.now(), ...data })
@@ -80,16 +89,24 @@ async function ensureDocFilling(collection: string, id: string, data: Record<str
 }
 
 async function main() {
-  if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8) {
-    throw new Error('Set SEED_ADMIN_PASSWORD (at least 8 characters) in .env.local before seeding.')
-  }
-
-  console.log('Accounts')
-  await ensureUser(ADMIN_EMAIL, ADMIN_PASSWORD, { name: 'Administrator', role: 'admin', tier: 'Luminary', xp: 0, vouchers: 0 })
-  // Demo member for trying the dashboard and booking flow; skipped when SEED_MEMBER_PASSWORD is empty
   let memberId: string | null = null
-  if (MEMBER_PASSWORD.length >= 8) {
-    memberId = await ensureUser(MEMBER_EMAIL, MEMBER_PASSWORD, { name: 'Elena Voss', role: 'member', tier: 'Explorer', xp: 0, vouchers: 0 })
+  if (SITE) {
+    if (!isSiteSlug(SITE)) throw new Error('--site needs a name of lowercase letters, digits and hyphens, e.g. nino-example-4f9a')
+    console.log(`Personal site: /d/${SITE}`)
+    // The site's root document; its presence is what makes /d/<slug> exist
+    const root = db().collection(SITES).doc(SITE)
+    if (!(await root.get()).exists) await root.set({ created_at: Timestamp.now() })
+  } else {
+    if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8) {
+      throw new Error('Set SEED_ADMIN_PASSWORD (at least 8 characters) in .env.local before seeding.')
+    }
+
+    console.log('Accounts')
+    await ensureUser(ADMIN_EMAIL, ADMIN_PASSWORD, { name: 'Administrator', role: 'admin', tier: 'Luminary', xp: 0, vouchers: 0 })
+    // Demo member for trying the dashboard and booking flow; skipped when SEED_MEMBER_PASSWORD is empty
+    if (MEMBER_PASSWORD.length >= 8) {
+      memberId = await ensureUser(MEMBER_EMAIL, MEMBER_PASSWORD, { name: 'Elena Voss', role: 'member', tier: 'Explorer', xp: 0, vouchers: 0 })
+    }
   }
 
   console.log('Site settings')
@@ -111,14 +128,14 @@ async function main() {
       language: 'both', location: '', location_maps_url: '', max_seats: 12, is_active: true,
     })
     if (!made) continue
-    // Weekday availability for the next two months
+    // Weekday availability: two months on the main site, five weeks on a personal site (fewer writes)
     const batch = db().batch()
-    for (let offset = 3; offset < 60; offset += 1) {
+    for (let offset = 3; offset < (SITE ? 38 : 60); offset += 1) {
       const date = plusDays(offset)
       if (isWeekend(date)) continue
       for (const start of ['09:00:00', '10:30:00', '13:00:00', '15:30:00']) {
         const end = `${String(Number(start.slice(0, 2)) + 1).padStart(2, '0')}${start.slice(2)}`
-        batch.set(db().collection(COLLECTIONS.sessions).doc(id).collection('slots').doc(`${date}_${start.replace(/:/g, '')}`), {
+        batch.set(siteCol(COLLECTIONS.sessions).doc(id).collection('slots').doc(`${date}_${start.replace(/:/g, '')}`), {
           session: id, date, start_time: start, end_time: end, is_blocked: false, is_booked: false, booked_by: null, booked_by_name: null,
         })
       }
@@ -141,11 +158,11 @@ async function main() {
     for (const [date, start_time, format, location] of dates) {
       const scheduleId = newId()
       const batch = db().batch()
-      batch.set(db().collection(COLLECTIONS.schedules).doc(scheduleId), {
+      batch.set(siteCol(COLLECTIONS.schedules).doc(scheduleId), {
         session: groupId, date, start_time, format, location, location_maps_url: '', seats_total: 12, seats_taken: 0,
       })
       for (let n = 1; n <= 12; n++) {
-        batch.set(db().collection(COLLECTIONS.schedules).doc(scheduleId).collection('seats').doc(String(n)), {
+        batch.set(siteCol(COLLECTIONS.schedules).doc(scheduleId).collection('seats').doc(String(n)), {
           schedule: scheduleId, seat_number: n, user: null, user_name: null, user_initials: null, reserved_at: null,
         })
       }
@@ -231,7 +248,7 @@ async function main() {
   console.log(memberId ? `Done. Demo member: ${MEMBER_EMAIL}` : 'Done.')
 }
 
-main().catch((err) => {
+runWithSite(SITE, main).catch((err) => {
   console.error(err)
   process.exit(1)
 })

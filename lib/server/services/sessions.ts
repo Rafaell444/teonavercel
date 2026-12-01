@@ -5,6 +5,7 @@ import { db } from '../firebase'
 import { notFound } from '../http'
 import { clockTime, isoDate, money, required, text } from '../validation'
 import type { SessionDoc } from './bookings'
+import { siteCol } from '../site'
 
 export const sessionSchema = z.object({
   title: required(200),
@@ -47,11 +48,11 @@ export const packageSchema = z.object({
   session_ids: z.array(z.string()).default([]),
 })
 
-export const sessionsCol = () => db().collection(COLLECTIONS.sessions)
+export const sessionsCol = () => siteCol(COLLECTIONS.sessions)
 export const slotsCol = (sessionId: string) => sessionsCol().doc(sessionId).collection('slots')
-export const schedulesCol = () => db().collection(COLLECTIONS.schedules)
+export const schedulesCol = () => siteCol(COLLECTIONS.schedules)
 export const seatsCol = (scheduleId: string) => schedulesCol().doc(scheduleId).collection('seats')
-export const packagesCol = () => db().collection(COLLECTIONS.packages)
+export const packagesCol = () => siteCol(COLLECTIONS.packages)
 
 /** Slot ids encode date and time, which also prevents duplicate slots. */
 export const slotId = (date: string, startTime: string) => `${date}_${startTime.replace(/:/g, '')}`

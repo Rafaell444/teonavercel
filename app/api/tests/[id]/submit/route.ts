@@ -2,8 +2,8 @@ import { z } from 'zod'
 
 import { requireUser } from '@/lib/server/auth'
 import { COLLECTIONS, getOr404, newId, now, toApi } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { assertId, created, handle, notFound, parseBody, type Params } from '@/lib/server/http'
+import { siteCol } from '@/lib/server/site'
 
 const schema = z.object({
   /** question id -> chosen option index */
@@ -31,7 +31,7 @@ export const POST = handle<Params<{ id: string }>>(async (req, { params }) => {
   const recommendedCourse = test.combination_results?.[comboKey] ?? ''
   const recommendationWhy = recommendedCourse ? (test.course_outcomes?.[recommendedCourse] ?? '') : ''
 
-  const ref = db().collection(COLLECTIONS.testResults).doc(newId())
+  const ref = siteCol(COLLECTIONS.testResults).doc(newId())
   await ref.set({
     user: user.id,
     user_email: user.email,

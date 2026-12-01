@@ -2,15 +2,15 @@ import { z } from 'zod'
 
 import { requireUser } from '@/lib/server/auth'
 import { COLLECTIONS, byString, listApi } from '@/lib/server/data'
-import { db } from '@/lib/server/firebase'
 import { created, handle, json, parseBody } from '@/lib/server/http'
 import { createIndividualBooking, presentBooking, type BookingDoc } from '@/lib/server/services/bookings'
 import { text, uuidLike } from '@/lib/server/validation'
+import { siteCol } from '@/lib/server/site'
 
 /** Members see their bookings; admins see everyone's. */
 export const GET = handle(async (req) => {
   const user = await requireUser(req)
-  const col = db().collection(COLLECTIONS.bookings)
+  const col = siteCol(COLLECTIONS.bookings)
   const items = (await listApi<Omit<BookingDoc, 'id'>>(user.role === 'admin' ? col : col.where('user', '==', user.id))) as BookingDoc[]
   items.sort(byString('created_at', 'desc'))
   return json(items.map(presentBooking))
