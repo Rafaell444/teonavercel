@@ -36,16 +36,26 @@ export function siteCol(name: string) {
 
 export class UnknownSiteError extends Error {}
 
-const known = new Set<string>()
+/** Sites known to exist, each remembered for a minute so a removed site stops being served soon after. */
+const known = new Map<string, number>()
+const REMEMBER_MS = 60_000
 
-/** True when the personal site exists (it is created by `pnpm seed --site <slug>`). */
-export async function siteExists(site: string): Promise<boolean> {
+/**
+ * True when the personal site exists (it is created by `pnpm seed --site <slug>`).
+ * `fresh` skips the one-minute memory; pages use it, because a page is rendered
+ * rarely and then cached, so it must never be built for a site that was just removed.
+ */
+export async function siteExists(site: string, { fresh = false } = {}): Promise<boolean> {
   if (!isSiteSlug(site)) return false
-  if (known.has(site)) return true
+  if (!fresh && (known.get(site) ?? 0) > Date.now()) return true
   const exists = (await db().collection(SITES).doc(site).get()).exists
-  if (exists) known.add(site)
+  if (exists) known.set(site, Date.now() + REMEMBER_MS)
+  else known.delete(site)
   return exists
 }
+
+/** Drops a site from this server's memory right away (used when it is removed). */
+export const forgetSite = (site: string) => known.delete(site)
 
 /**
  * The site an API request is for, from its `x-site` header. No header means

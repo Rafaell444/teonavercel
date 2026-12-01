@@ -18,6 +18,6 @@ export async function generateStaticParams() {
 
 export default async function SitePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  if (!(await siteExists(slug))) notFound()
+  if (!(await siteExists(slug, { fresh: true }))) notFound()
   return <AppRoot fallback={await runWithSite(slug, loadPublicFallback)} />
 }

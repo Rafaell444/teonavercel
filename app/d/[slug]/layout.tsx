@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   // A personal site is a private preview, so it is never offered to search engines
   const robots = { index: false, follow: false }
-  if (!(await siteExists(slug))) return { robots }
+  if (!(await siteExists(slug, { fresh: true }))) return { robots }
   const s = await runWithSite(slug, getSettings)
   const brand = s.brandName || DEFAULT_BRAND
   return {
